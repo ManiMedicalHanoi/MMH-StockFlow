@@ -55,6 +55,10 @@ module.exports = function (opt) {
       S.events = []; addEv({ k: 'reset', t: 'Đã tạo lại dữ liệu mẫu', to: [] }, p.who, p.role); S.ver++;
       return { ok: true, ver: S.ver, n: S.orders.length + S.tasks.length + S.staff.length };
     },
+    sfMaster(p) {
+      if (opt.noMaster) return { ok: false, code: 'NOACCESS', error: 'Chưa đọc được tab Master (giả lập).' };
+      const m = require('../../data/master.json'); return { ok: true, codes: m.codes, norms: m.norms, at: Date.now(), src: 'Order Processing Tracking ▸ Master (giả lập)' };
+    },
     sfPush(p) { S.push.push(p); return { ok: true, on: p.op !== 'off' }; },
     sfTick() { return { ok: true, n: 0 }; }
   };

@@ -19,3 +19,13 @@ App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiể
   `NODE_PATH=$(npm root -g) node tools/test/flow.cjs` (trọn luồng 1 đơn) · `tools/test/real.cjs` (đăng nhập email, phân vai) · `tools/test/cap.cjs <thư mục> [vai…]` (ảnh 1440 + iPhone, giờ cố định 10:20 VN).
   Máy chủ giả lập có trạng thái: `tools/test/mock.cjs`. Lệnh máy chủ mới ⇒ thêm vào mock.
 - Không đưa email nhân sự, số liệu đơn hàng thật vào kho này.
+- **v2.1 (08/12/2026, người dùng rà bản thử)** — làm đúng theo file "Order Processing Tracking" của Đàm Hà (mmh-backend `order-ha`):
+  - **Dòng hàng theo mã hàng**: mã · SL (cái) · thùng số, đối chiếu tab **Master** (máy chủ `sfMaster`, dự phòng `data/master.json` — chép lại khi Master đổi). Thời gian = SL × định mức phút / cái theo nhóm hàng × công đoạn
+    (nhóm có định mức mà thiếu "Dán tem" ⇒ không dán tem; thiếu số khác ⇒ trung vị). Đơn lưu `units` (thùng × nhóm hàng), việc lưu `units` [[đơn vị, phần]].
+  - **Giờ làm từ–đến** (`staff.avail[ngày] = {s:[[từ,đến]…], conf, ack}`, nghỉ trưa 12:00–13:00 tự trừ), tự khai trước tối đa 3 ngày làm việc hoặc đầu ngày; không còn "cả ngày / sáng / chiều / part-time 4 giờ". Đổi giờ ⇒ Đàm Hà chuông mức 2 + thẻ Cần làm; gửi phân việc ⇒ `ack`.
+  - **Phân việc tự động** `planDay` = port `phanviec.gs` (giữ người đang làm dở / việc chuyển từ hôm trước, ưu tiên đơn dở ⇒ hạn sớm ⇒ đơn lớn, làm trọn đơn, tách việc, lấy hàng xong mới dán tem, kiểm cặp 2 người, giờ trống < 30 phút không nhận) + `fitPlan` (việc không kịp trong giờ ⇒ đổi người cặp hoặc để ngày sau).
+    Người vừa giảm giờ / vắng ⇒ việc chưa bắt đầu được chia lại. **Lịch giờ** `sched` / `schedAll`: xếp việc sẵn sàng sớm nhất trước, khâu sau chờ khâu trước cùng thùng, việc chưa xong hôm trước tự sang hôm nay từ 8:15, thời gian làm tính theo giờ làm việc (`worked`).
+  - **Sự cố**: dừng đồng hồ, trả giờ ⇒ Đàm Hà (Đã xử lý · Giao người khác · Cần NPP đồng ý) ⇒ Đàm Việt (NPP đồng ý · NPP đổi ngày giao ⇒ xác nhận lại ngày giao).
+  - **Toàn cảnh** = bảng theo chặng (mỗi đơn 1 thẻ), **hành trình đơn** toàn màn hình (gộp tiến trình + sơ đồ + người phụ trách; bỏ chữ SOP trên giao diện). Lớp trạng thái dùng `s-done` / `s-act` / `s-lock` (`.act` / `.done` đã dùng ở bản cũ).
+  - Kiểm thử thêm `tools/test/kho.cjs` (giờ làm, chia lại, sự cố, việc chuyển ngày).
+
