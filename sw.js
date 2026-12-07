@@ -1,6 +1,6 @@
 /* MMH StockFlow — service worker. Trang lấy mạng trước (không giữ bản cũ), biểu tượng lưu sẵn; nhận thông báo đẩy.
    Gỡ khẩn cấp: thay toàn bộ file bằng  self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister()));  */
-const V = 'sf-2.3';
+const V = 'sf-2.4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-180.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
