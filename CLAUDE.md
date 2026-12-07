@@ -29,3 +29,6 @@ App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiể
   - **Toàn cảnh** = bảng theo chặng (mỗi đơn 1 thẻ), **hành trình đơn** toàn màn hình (gộp tiến trình + sơ đồ + người phụ trách; bỏ chữ SOP trên giao diện). Lớp trạng thái dùng `s-done` / `s-act` / `s-lock` (`.act` / `.done` đã dùng ở bản cũ).
   - Kiểm thử thêm `tools/test/kho.cjs` (giờ làm, chia lại, sự cố, việc chuyển ngày).
 
+- **v2.2 (08/12/2026, người dùng: lịch sử, thông báo ra ngoài, chuông trước hạn)**: Toàn cảnh ▸ **Lịch sử** (`vHist`, máy chủ `sfHist`: mọi bước hoàn thành + sự cố, lọc theo loại); hành trình đơn có nhật ký đầy đủ + mục "Sự cố của đơn".
+  Chuông ▸ **Ai nhận gì · qua kênh nào** (`NMAP`: bước ⇒ người nhận ⇒ chuông / đẩy / email ⇒ nhắc & cảnh báo). Nhắc trên máy (`localAlarms`, 20 giây / lần): đến giờ bắt đầu, việc còn ≤ 10 phút (nút **+15 phút** ⇒ `tAct more`).
+  Thông báo đẩy có nút "Xin thêm 15 phút" / "Mở việc" (`sw.js`, link `#t=<việc>[:more]`), số trên biểu tượng app (`appBadge`). Widget màn hình chính KHÔNG có với web app.

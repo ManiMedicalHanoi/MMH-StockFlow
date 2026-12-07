@@ -416,6 +416,14 @@ body.wide #main{max-width:none}
 .ln .lnm{grid-column:1/-1;margin:-2px 2px 4px;color:var(--sub)}
 .ln.unk .in[data-lcode]{border-color:#E0A090}
 .estbox{background:var(--pale);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}.estbox>b{color:var(--ink)}
+
+/* v2.2 */
+.mticks{display:inline-flex;gap:2px}.mticks i{width:7px;height:12px;border-radius:2px;background:#DDE3E8}.mticks i.y{background:var(--ok2)}.mticks i.w{background:#E8A33A}
+.t.hist td{vertical-align:middle}
+.nkey{display:grid;gap:4px}.nkey span{display:flex;gap:8px;align-items:center}.nkey .lv{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.nkey .l2{background:var(--bad)}.nkey .l1{background:var(--steel)}.nkey .l0{background:#C7D0D8}
+.t.nmap td{vertical-align:top}
+@media (max-width:760px){.t.nmap thead{display:none}.t.nmap tr{display:block;border-top:1px solid var(--rule);padding:8px 0}.t.nmap td{display:block;border:0;padding:2px 10px}.t.nmap td[data-l]::before{content:attr(data-l) ": ";color:var(--sub);font-size:12px}}.nnotes{margin:10px 0 0;padding-left:18px;display:grid;gap:4px}
 </style>
 </head>
 <body>
@@ -426,7 +434,7 @@ body.wide #main{max-width:none}
 /* MMH StockFlow v2.0 (07/12/2026) — bản thử, kho riêng MMH-StockFlow. Máy chủ: Training Hub ▸ RH_StockFlow.gs (action sf*). Dữ liệu thử riêng, không đụng file thật. */
 (function(){
 "use strict";
-const VERSION="2.1";
+const VERSION="2.2";
 const API="https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
 const VAPID="BI6HyiX5a_bjysyRhpTXX02o0AWqCxtMVGcr3LKhxJUvRStnbGEM_-PYlSwUYMpcnlr8xWxh_MbhZcZ6_5Btnlw";
 const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
@@ -892,7 +900,7 @@ function notify(e){
 const NAMES={ql:"Đàm Hà",ss:"Đàm Việt",kt:"Kế toán",xnk:"XNK",gd:"Nguyễn Hà",hod:"Hòa",admin:"Admin"};
 /* Mức thông báo: 2 = việc cần người nhận làm ngay (chuông + đẩy ra màn hình khoá + email) · 1 = cập nhật đáng biết (đẩy, không chuông)
    · 0 = chỉ ghi vào hộp thông báo trong app (bấm nhận, bắt đầu, tạm dừng, tích thùng…) — tránh "bội thực" thông báo. */
-const LV={avail:2,issueRes:2,ngayReq:2,ngay:2,ready:2,assign:2,urgent:2,turn:2,needpay:2,issue:2,readyShip:2,vatReq:2,remind:2,
+const LV={more:1,avail:2,issueRes:2,ngayReq:2,ngay:2,ready:2,assign:2,urgent:2,turn:2,needpay:2,issue:2,readyShip:2,vatReq:2,remind:2,
   pi:1,paid:1,partpay:1,hq:1,done:1,vat:1,new:1,stage:1,digest:1,ready2:1,
   accept:0,start:0,pause:0,tick:0,taskdone:0,shift:0,staff:0,reset:0};
 function ev(k,o,t,b,to,_m,extra){const lv=extra&&extra.lv!=null?extra.lv:(LV[k]!=null?LV[k]:1);
@@ -926,7 +934,7 @@ function render(){
    '<main id="main">'+view(cur)+'</main></div>'+
    '<nav id="bnav">'+(tabs.length>5?tabs.slice(0,4):tabs).map(k=>'<button data-tab="'+k+'" class="'+(k===cur?"on":"")+'">'+ico(TABN[k][1],22)+TABN[k][0]+(c[k]?'<span class="badge">'+c[k]+'</span>':"")+'</button>').join("")+(tabs.length>5?'<button id="moreBtn" class="'+(tabs.indexOf(cur)>3?"on":"")+'">'+ico("list",22)+'Thêm</button>':"")+'</nav>';
   document.body.classList.toggle("wide",cur==="tong"||cur==="giao");
-  wire();renderOv();
+  wire();renderOv();appBadge();
 }
 function softRender(){
   const a=document.activeElement;
@@ -1156,10 +1164,10 @@ function vTong(){
   const open=os.filter(o=>!I.get(o.id).delivered),late=open.filter(o=>{const x=I.get(o.id);return x.late||x.ngayLate||(x.piLate&&x.st.pi.st!=="done")}),iss=os.filter(o=>oTasks(o).some(t=>t.st==="issue"));
   const doneToday=os.filter(o=>stp(o,"giao").done&&dkey(stp(o,"giao").at)===today);
   let h='<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1 style="margin-bottom:2px">Toàn cảnh đơn hàng</h1><div class="small muted">Mỗi thẻ là một đơn, nằm ở chặng đang làm. Thanh nhỏ dưới thẻ: 6 chặng của đơn, đậm = đã xong.</div></div>'+
-   '<div class="wrapr">'+[["open","Đang xử lý",open.length],["late","Trễ",late.length],["iss","Sự cố",iss.length],["all","Kể cả đã xong",""]].map(([k,t,n])=>'<button class="chip'+(f===k?" on":"")+(k!=="open"&&k!=="all"&&n?" warnchip":"")+'" data-flt="'+k+'">'+t+(n!==""?" · "+n:"")+'</button>').join("")+'</div></div>'+
-   '<div class="board">'+COLS.map(([k,n,sub])=>{const L=shown.filter(o=>colOf(o,I.get(o.id))===k).sort((a,b)=>((a.due||"9")<(b.due||"9")?-1:1));
+   '<div class="wrapr">'+[["open","Đang xử lý",open.length],["late","Trễ",late.length],["iss","Sự cố",iss.length],["all","Kể cả đã xong",""],["hist","Lịch sử",""]].map(([k,t,n])=>'<button class="chip'+(f===k?" on":"")+(k!=="open"&&k!=="all"&&n?" warnchip":"")+'" data-flt="'+k+'">'+t+(n!==""?" · "+n:"")+'</button>').join("")+'</div></div>'+
+   (f==="hist"?vHist():'<div class="board">'+COLS.map(([k,n,sub])=>{const L=shown.filter(o=>colOf(o,I.get(o.id))===k).sort((a,b)=>((a.due||"9")<(b.due||"9")?-1:1));
      return '<section class="bcol c-'+k+'"><header><b>'+n+'</b><span class="bn">'+L.length+'</span><div class="tiny muted">'+sub+'</div></header><div class="bbody">'+(L.length?L.map(o=>oCard(o,I.get(o.id))).join(""):'<div class="bempty">Không có đơn</div>')+'</div></section>'}).join("")+'</div>'+
-   '<div class="row tiny muted" style="gap:14px;flex-wrap:wrap;margin-top:10px"><span>Đã giao hôm nay: <b>'+doneToday.length+'</b></span><span>Đang xử lý: <b>'+open.length+'</b></span></div>'+staffStrip();
+   '<div class="row tiny muted" style="gap:14px;flex-wrap:wrap;margin-top:10px"><span>Đã giao hôm nay: <b>'+doneToday.length+'</b></span><span>Đang xử lý: <b>'+open.length+'</b></span></div>'+staffStrip());
   return h;
 }
 function staffStrip(){
@@ -1220,9 +1228,11 @@ function vOrder(o){
   const fo=o.folder||(all.length&&all[0][1].ofolder)||"";
   const files='<details class="jx"><summary><b>Hồ sơ</b><span class="tiny muted">'+all.length+' tài liệu</span></summary>'+(fo?'<a class="btn sm" href="'+esc(fo)+'" target="_blank" rel="noopener">'+ico("folder",16)+'Mở thư mục đơn trên Drive</a>':"")+
    '<div class="tblw" style="margin-top:8px"><table class="t"><tbody>'+(all.length?all.map(([s,f])=>'<tr><td>'+esc(s.n)+'</td><td><a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a></td><td>'+esc(f.by||"")+'</td><td class="num">'+(f.at?hhmm(f.at)+" "+ddmm(f.at):"")+'</td></tr>').join(""):'<tr><td class="muted">Chưa có tài liệu.</td></tr>')+'</tbody></table></div></details>';
-  const L=D.events.filter(e=>e.oid===o.id);
-  const log='<details class="jx"><summary><b>Nhật ký</b><span class="tiny muted">'+L.length+' sự kiện</span></summary>'+(L.length?'<div class="card">'+L.map(e=>'<div class="qrow"><span class="num tiny muted" style="width:76px">'+hhmm(e.at)+" "+ddmm(e.at)+'</span><div style="flex:1"><b class="small">'+esc(e.t)+'</b><div class="tiny muted">'+esc(e.b||"")+'</div></div></div>').join("")+'</div>':'<div class="empty">Chưa có nhật ký.</div>')+'</details>';
-  return '<div class="ofull">'+head+bigRail(o,I)+(acts?'<div class="mine"><div class="seclab" style="margin-top:0">Việc của bạn ở đơn này</div>'+acts+'</div>':"")+'<div class="jgrid"><div>'+body+'</div><div>'+lines+files+log+'</div></div></div>';
+  const HL=(UI.hl||{})[o.id],L=HL&&HL.ev?HL.ev:D.events.filter(e=>e.oid===o.id);
+  const IX=allIssues().filter(x=>x.t.oid===o.id);
+  const issH=IX.length?'<details class="jx" open><summary><b>Sự cố của đơn</b><span class="tiny muted">'+IX.length+'</span></summary><div class="card">'+IX.map(({t,is})=>'<div class="qrow"><span class="num tiny muted" style="width:76px">'+hhmm(is.at)+" "+ddmm(is.at)+'</span><div style="flex:1"><b class="small">'+esc(is.type)+' · '+esc(STAGE_TXT[t.stage])+'</b><div class="tiny muted">'+esc((is.by||t.who)+(is.note?" · "+is.note:""))+'</div><div class="tiny" style="color:'+(is.st==="done"?"var(--ok)":"var(--bad)")+'">'+(is.st==="done"?"Đã xử lý: "+esc(is.res||"")+(is.resAt?" · sau "+wdur(workMins(is.at,is.resAt)):""):is.st==="npp"?"Đang chờ NPP trả lời":"Đang chờ xử lý")+'</div></div></div>').join("")+'</div></details>':"";
+  const log='<details class="jx"><summary><b>Nhật ký</b><span class="tiny muted">'+(HL&&HL.busy?"đang tải… ":"")+L.length+' sự kiện</span></summary>'+(L.length?'<div class="card">'+L.map(e=>'<div class="qrow"><span class="num tiny muted" style="width:76px">'+hhmm(e.at)+" "+ddmm(e.at)+'</span><div style="flex:1"><b class="small">'+esc(e.t)+'</b><div class="tiny muted">'+esc(e.b||"")+'</div></div></div>').join("")+'</div>':'<div class="empty">Chưa có nhật ký.</div>')+'</details>';
+  return '<div class="ofull">'+head+bigRail(o,I)+(acts?'<div class="mine"><div class="seclab" style="margin-top:0">Việc của bạn ở đơn này</div>'+acts+'</div>':"")+'<div class="jgrid"><div>'+body+'</div><div>'+issH+lines+files+log+'</div></div></div>';
 }
 function sopHtml(){return ""}
 
@@ -1331,8 +1341,10 @@ function thumbHtml(f){
 }
 
 /* ----- chi tiết đơn ----- */
-function openOrder(id){UI.ord=id;UI.otab=UI.otab||"flow";history.replaceState(null,"","#o="+encodeURIComponent(id));renderOv()}
-function openHash(){const m=/^#o=(.+)$/.exec(location.hash);if(m&&signedIn()){const id=decodeURIComponent(m[1]);if(D.orders.some(o=>o.id===id))openOrder(id)}}
+function openOrder(id){if(UI.ord!==id)loadHist(id);UI.ord=id;UI.otab=UI.otab||"flow";history.replaceState(null,"","#o="+encodeURIComponent(id));renderOv()}
+function openHash(){const tm=/^#t=([^:]+)(:more)?$/.exec(location.hash);if(tm&&signedIn()){const id=decodeURIComponent(tm[1]),t=D.tasks.find(x=>x.id===id);history.replaceState(null,"",location.pathname);if(!t)return;
+    if(P.role==="nv"||canSwitch()){if(P.role!=="nv"&&canSwitch())setRole("nv:"+t.who);P.tab="viec";saveP();render();if(tm[2]&&t.st==="run")extendTask(id,15)}else openOrder(t.oid);return}
+  const m=/^#o=(.+)$/.exec(location.hash);if(m&&signedIn()){const id=decodeURIComponent(m[1]);if(D.orders.some(o=>o.id===id))openOrder(id)}}
 function actPanels(o,I){
   let h="";
   const box=(title,inner,sla)=>'<div class="act"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h4>'+esc(title)+'</h4>'+(sla||"")+'</div>'+inner+'</div>';
@@ -1557,7 +1569,7 @@ function vViec(){
     '<div class="bar"><i id="runBar" style="width:'+Math.min(100,worked(run)/run.plan*100)+'%;background:'+(rem<0?"#E0705C":"var(--ok2)")+'"></i></div>'+
     '<div class="row" style="flex-wrap:wrap;gap:8px"><span class="small" style="opacity:.8;width:100%">Thùng đã xong '+tk.filter(Boolean).length+'/'+tk.length+' (chạm để đánh dấu)</span>'+run.cartons.map((c,i)=>'<button class="ctn'+(tk[i]?" on":"")+'" data-tick="'+i+'" aria-label="Đánh dấu thùng '+c+'">'+c+'</button>').join("")+'</div>'+
     '<label class="btn go big" for="finCam" style="cursor:pointer">'+ico("check",26,"#fff")+'Hoàn thành<input type="file" id="finCam" accept="image/*" capture="environment" style="display:none"></label>'+
-    '<div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="tiny" style="opacity:.8">'+ico("cam",14,"#fff")+' Bấm Hoàn thành sẽ mở máy ảnh: chụp thùng hàng là xong</span><span class="row" style="gap:6px"><button class="btn sm" data-t="pause" style="background:transparent;color:#fff;border-color:#6F8BA0">Tạm dừng</button><button class="btn sm" data-t="issue" style="background:transparent;color:#F6C2B8;border-color:#6F8BA0">Báo sự cố</button></span></div>'+
+    '<div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="tiny" style="opacity:.8">'+ico("cam",14,"#fff")+' Bấm Hoàn thành sẽ mở máy ảnh: chụp thùng hàng là xong</span><span class="row" style="gap:6px"><button class="btn sm" data-t="more" style="background:transparent;color:#fff;border-color:#6F8BA0">+15 phút</button><button class="btn sm" data-t="pause" style="background:transparent;color:#fff;border-color:#6F8BA0">Tạm dừng</button><button class="btn sm" data-t="issue" style="background:transparent;color:#F6C2B8;border-color:#6F8BA0">Báo sự cố</button></span></div>'+
     (UI.busy==="fin"?'<div class="small" style="color:#BFE6D3">Đang lưu ảnh vào hồ sơ đơn…</div>':"")+'</div>';
   }else if(next){const t=next.t,late=now()-next.a;
     h+='<div class="card pad nextc'+(late>0?" late":"")+'"><div class="small muted">Việc tiếp theo · '+hhmm(next.a)+'–'+hhmm(next.b)+'</div><div class="row" style="gap:8px;margin-top:4px"><span class="tem">'+esc(t.code)+'</span><b>'+esc(STAGE_TXT[t.stage])+'</b></div>'+
@@ -1601,6 +1613,7 @@ function tAct(a){
   const t=myTasks().find(x=>x.st==="run"),o=t&&D.orders.find(x=>x.id===t.oid);
   if(a==="pause"&&t){put([{k:"t",obj:tUpd(t,{st:"pause",spent:worked(t)*60})}],[ev("pause",o,P.staff+" tạm dừng · "+t.code,STAGE_TXT[t.stage],["ql"],0)]);toast("Đã tạm dừng","Giữ nguyên giờ đã làm.","ok")}
   if(a==="issue"&&t){UI.issue={tid:t.id,type:"",note:""};renderOv();return}
+  if(a==="more"&&t){extendTask(t.id,15);return}
   if(a==="acceptAll"){const ns=myTasks().filter(x=>x.st==="new"&&!x.urgent&&x.who===P.staff);let running=!!t;const items=ns.map(x=>{const r=running;running=true;return{k:"t",obj:tUpd(x,r?{st:"queue",acc:now()}:{st:"run",start:now(),prior:0,acc:now(),ticks:x.cartons.map(()=>0)})}});
     put(items,[ev("accept",null,P.staff+" nhận "+ns.length+" việc",ns.map(x=>x.code+" "+STAGE_TXT[x.stage]).join(" · "),["ql"],0)]);tutMark();toast("Đã nhận "+ns.length+" việc","Đã báo Đàm Hà","ok")}
   if(a==="ready"){UI.ready=1;const s=staffBy(P.staff);put([],[ev("ready2",null,P.staff+" sẵn sàng nhận việc","Còn trống "+dur(Math.max(0,s?budgetOf(s).free:0))+" hôm nay.",["ql"],0)]);toast("Đã báo Đàm Hà","Sẵn sàng nhận việc mới.","ok")}
@@ -1733,6 +1746,89 @@ function urgentView(){
    '<button class="btn big" data-accept="'+t.id+'" style="background:#fff;color:var(--bad);border:0;max-width:420px;height:72px;font-size:24px">Nhận ngay</button><div style="opacity:.85;font-size:14px">'+(myTasks().some(x=>x.st==="run")?"Việc đang làm sẽ tạm dừng, giữ nguyên giờ đã làm.":"Bắt đầu tính giờ ngay khi nhận.")+'</div></div>';
 }
 
+/* ===== v2.2 · Lịch sử đơn + sự cố, nhắc trước hạn, xin thêm thời gian, số đếm trên biểu tượng app, bảng "ai nhận gì" ===== */
+/* xin thêm thời gian cho việc đang làm (từ nút trên thẻ, trên thông báo màn hình khoá, hoặc chuông nhắc trong app) */
+function extendTask(id,m){
+  const t=D.tasks.find(x=>x.id===id);if(!t||t.st==="done"){toast("Việc đã xong hoặc không còn","");return}const o=D.orders.find(x=>x.id===t.oid);
+  put([{k:"t",obj:tUpd(t,{plan:Math.round((t.plan+m)*10)/10,ext:(t.ext||0)+m})}],[ev("more",o,t.who+" xin thêm "+m+" phút · "+t.code,STAGE_TXT[t.stage]+" · "+npOf(t)+" · định mức "+dur(t.plan)+" ⇒ "+dur(t.plan+m)+((t.ext||0)?" (đã xin thêm "+dur(t.ext)+" trước đó)":""),["ql"],1,{tid:id,st:"Đóng gói",lv:(t.ext||0)+m>=30?2:1})]);
+  toast("Đã xin thêm "+m+" phút","Đàm Hà được báo. Lịch các việc sau tự lùi theo.","ok");render();
+}
+/* chuông nhắc trong app (khi app đang mở; khi app đóng thì máy chủ nhắc bằng thông báo đẩy) */
+function localAlarms(){
+  if(!signedIn())return;UI.al=UI.al||{};const once=k=>{if(UI.al[k])return false;UI.al[k]=1;return true};
+  if(P.role==="nv"&&P.staff){
+    const run=myTasks().find(x=>x.st==="run");
+    if(run){const left=run.plan-worked(run);
+      if(left<=10&&left>0&&once("soon|"+run.id+"|"+run.plan)){ting(true,2);toast("Còn "+Math.max(1,Math.round(left))+" phút theo định mức · "+run.code,"Xong thì bấm Hoàn thành. Cần thêm thời gian thì xin thêm.","",{t:"Xin thêm 15 phút",fn:()=>extendTask(run.id,15)})}
+      if(left<=0&&once("over|"+run.id+"|"+run.plan)){ting(true,3);toast("Đã quá giờ định mức · "+run.code,"Có vướng mắc thì Báo sự cố; cần thêm thời gian thì xin thêm.","",{t:"Xin thêm 15 phút",fn:()=>extendTask(run.id,15)})}
+    }else{const S=sched(P.staff,dkey()),nx=S.items.find(x=>x.st==="queue"||x.st==="pause"||x.st==="new");
+      if(nx&&nx.a-now()<=5*MIN&&nx.a-now()>-60*MIN&&once("start|"+nx.t.id+"|"+nx.a)){ting(true,2);toast(nx.a>now()?"Sắp đến giờ bắt đầu · "+hhmm(nx.a):"Đã đến giờ bắt đầu",nx.t.code+" · "+STAGE_TXT[nx.t.stage],"",{t:"Bắt đầu",fn:()=>{if(nx.t.st==="new")acceptTask(nx.t.id);else startTask(nx.t.id)}})}}
+  }else if(P.role&&P.role!=="view"){
+    needList(P.role).filter(i=>i.late).forEach(i=>{const k="late|"+i.k+"|"+(i.o?i.o.id:i.code)+"|"+i.t;if(once(k)&&BOOTED&&UI.alInit)ting(false);});
+    needList(P.role).filter(i=>i.left!=null&&i.left>0&&i.left<=10).forEach(i=>{const k="soon|"+i.k+"|"+(i.o?i.o.id:i.code);if(once(k)&&UI.alInit){ting(true);toast("Sắp hết hạn · "+i.t,(i.o?i.o.code+" · ":"")+"còn "+wdur(i.left),"",i.o?{t:"Mở",fn:()=>openOrder(i.o.id)}:null)}});
+    UI.alInit=1;
+  }
+}
+/* số việc đang chờ trên biểu tượng app (máy đã cài: Android, Windows, macOS, iPhone iOS 16.4+) */
+function appBadge(){try{if(!("setAppBadge" in navigator))return;const n=P.role==="nv"?myTasks().filter(t=>t.st==="new"||(t.st==="issue")).length:signedIn()?needList(P.role).length:0;if(n)navigator.setAppBadge(n).catch(()=>{});else navigator.clearAppBadge().catch(()=>{})}catch(e){}}
+
+/* ----- Ai nhận gì, qua kênh nào ----- */
+const NMAP=[
+  ["Tạo đơn từ PO","Đàm Hà","Trong app","Đàm Việt phải gửi xác nhận + PI cho NPP trong 3 giờ làm việc: còn 1 giờ ⇒ chuông Đàm Việt; quá 3 giờ ⇒ báo Trưởng phòng"],
+  ["Kiểm tồn xong ⇒ xin ngày giao","Đàm Hà","Chuông · màn hình khoá · email","Hạn 30 phút làm việc: còn 10 phút ⇒ chuông lại; quá 30 phút ⇒ báo Trưởng phòng"],
+  ["Đàm Hà xác nhận ngày giao","Đàm Việt","Chuông · màn hình khoá · email","—"],
+  ["Gửi xác nhận + PI cho NPP","Kế toán","Màn hình khoá","Giao hôm nay / ngày mai mà chưa có tiền ⇒ chuông Kế toán + Đàm Việt từ 9:00"],
+  ["NPP chốt đơn","Đàm Hà","Chuông · màn hình khoá · email","Có hàng chưa phân việc ⇒ thẻ trong Cần làm"],
+  ["Phân việc (lịch giờ)","Nhân viên được giao","Chuông · màn hình khoá · email","Chưa nhận 15 phút ⇒ nhắc; 5 phút trước giờ bắt đầu ⇒ chuông; chưa bắt đầu 15 phút ⇒ nhắc nhân viên, 30 phút ⇒ báo Đàm Hà"],
+  ["Nhân viên nhận, bắt đầu, tích thùng","Đàm Hà","Chỉ ghi trong app (không làm phiền)","—"],
+  ["Đang làm 1 việc","Nhân viên","Chuông · màn hình khoá (có nút Xin thêm 15 phút)","Còn 10 phút theo định mức ⇒ chuông; quá giờ ⇒ nhắc; quá 1,5 lần ⇒ chuông Đàm Hà"],
+  ["Xin thêm thời gian","Đàm Hà","Màn hình khoá (xin từ 30 phút trở lên ⇒ chuông)","Lịch các việc sau tự lùi"],
+  ["Xong 1 khâu của cả đơn","Đàm Hà, Đàm Việt · người làm khâu sau (đến lượt bạn)","Trong app; khâu kiểm, đóng thùng xong ⇒ màn hình khoá","Giao hôm nay mà 13:30 chưa đóng thùng xong ⇒ chuông Đàm Hà"],
+  ["Báo sự cố","Đàm Hà (+ Đàm Việt nếu thiếu hàng, sai lô, hàng lỗi)","Chuông · màn hình khoá · email","15 phút chưa xử lý ⇒ chuông lại; 30 phút ⇒ báo Trưởng phòng; chờ NPP 60 phút ⇒ chuông Đàm Việt"],
+  ["Sự cố đã xử lý","Nhân viên làm việc đó","Chuông · màn hình khoá","—"],
+  ["Đổi giờ làm","Đàm Hà","Chuông · màn hình khoá · email","Chưa khai giờ làm: 7:45 nhắc nhân viên, 8:30 báo Đàm Hà"],
+  ["Ghi nhận tiền về (còn thiếu)","Đàm Việt","Chuông · màn hình khoá · email","—"],
+  ["Đóng thùng xong + đủ tiền","Đàm Hà, Đàm Việt","Màn hình khoá","—"],
+  ["Đã giao hàng","Kế toán (xuất HĐ VAT)","Chuông · màn hình khoá · email","16:00 ngày giao chưa xuất HĐ VAT ⇒ chuông lại"],
+  ["Cuối ngày 17:15","Giám đốc, Trưởng phòng","Màn hình khoá","Tổng hợp: đã giao, đang xử lý, trễ hạn"]
+];
+function nmapView(){
+  return '<div class="shh"><h3>Ai nhận gì, qua kênh nào</h3><button class="x" data-close aria-label="Đóng">✕</button></div>'+
+   '<div class="nkey small"><span><b class="lv l2"></b>Chuông: âm báo + rung + hiện trên màn hình khoá + email (người dùng tài khoản thật)</span><span><b class="lv l1"></b>Màn hình khoá: thông báo đẩy, không chuông</span><span><b class="lv l0"></b>Trong app: chỉ ghi vào hộp thông báo</span></div>'+
+   '<div class="tblw" style="margin-top:8px"><table class="t nmap"><thead><tr><th>Khi nào</th><th>Ai nhận</th><th>Kênh</th><th>Nhắc trước hạn / cảnh báo</th></tr></thead><tbody>'+
+   NMAP.map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td data-l="Ai nhận">'+esc(r[1])+'</td><td data-l="Kênh">'+esc(r[2])+'</td><td class="small" data-l="Nhắc / cảnh báo">'+esc(r[3])+'</td></tr>').join("")+'</tbody></table></div>'+
+   '<ul class="small muted nnotes"><li>20:00–7:00 chỉ báo việc mức chuông. Nhắc trước hạn tính theo giờ làm việc 8:15–12:00, 13:00–17:00.</li>'+
+   '<li>Email nội bộ chỉ gửi việc mức chuông, tới người đã đăng nhập bằng email công ty, từ hộp thư hệ thống; tối đa 40 thư / người / ngày.</li>'+
+   '<li>Email ra ngoài (xác nhận đơn + PI gửi NPP, NPP trả lời, HĐ VAT gửi NPP) vẫn gửi từ Outlook như hiện nay; app lưu ảnh / file làm bằng chứng của bước.</li>'+
+   '<li>Biểu tượng app trên màn hình chính hiện số việc đang chờ bạn. Điện thoại không có "widget" cho ứng dụng cài từ trình duyệt; thông báo màn hình khoá và số trên biểu tượng thay cho widget.</li></ul>';
+}
+
+/* ----- Lịch sử: đơn đã giao, các mốc, sự cố đã xảy ra ----- */
+function allIssues(){const out=[];D.tasks.forEach(t=>{(t.issues||[]).forEach(is=>out.push({t,is}));if(t.issue)out.push({t,is:t.issue})});return out.sort((a,b)=>(b.is.at||0)-(a.is.at||0))}
+function vHist(){
+  const months=[];for(let i=0;i<4;i++){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);months.push(d.getFullYear()+"-"+z(d.getMonth()+1))}
+  const hm=UI.hm||months[0],q=(UI.hq||"").toLowerCase();
+  const dl=D.orders.filter(o=>stp(o,"giao").done&&dkey(stp(o,"giao").at).slice(0,7)===hm&&(!q||(o.code+" "+o.npp).toLowerCase().indexOf(q)>=0)).sort((a,b)=>stp(b,"giao").at-stp(a,"giao").at);
+  const iss=allIssues().filter(x=>dkey(x.is.at).slice(0,7)===hm);
+  const res=o=>stp(o,"giao").res||result(o,stp(o,"giao").at),n=dl.length,ok=dl.filter(o=>res(o)!=="Trễ").length;
+  const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+  const ng=dl.map(o=>stp(o,"ngay").mins).filter(x=>x!=null),pi=dl.map(o=>stp(o,"pi").mins).filter(x=>x!=null);
+  const issBy=o=>allIssues().filter(x=>x.t.oid===o.id);
+  let h='<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="wrapr">'+months.map(m=>'<button class="chip'+(m===hm?" on":"")+'" data-hm="'+m+'">Tháng '+m.slice(5)+'/'+m.slice(0,4)+'</button>').join("")+'</div><input class="in" id="hq" placeholder="Tìm mã đơn, NPP" value="'+esc(UI.hq||"")+'" style="max-width:240px"></div>'+
+   '<div class="kpis" style="margin-top:10px">'+[["Đơn đã giao",n],["Giao sớm / đúng hạn",n?Math.round(ok/n*100)+"%":"—"],["TB xác nhận ngày giao",ng.length?avg(ng)+" phút":"—"],["TB phản hồi NPP (PI)",pi.length?dur(avg(pi)):"—"],["Sự cố trong tháng",iss.length]].map(([l,v])=>'<div class="kpi" style="cursor:default"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>').join("")+'</div>';
+  h+='<h2>Đơn đã giao · '+n+'</h2><div class="tblw"><table class="t hist"><thead><tr><th>Đơn</th><th>Nhận PO</th><th>Ngày giao</th><th>Đã giao</th><th class="r">Ngày giao xác nhận sau</th><th class="r">Phản hồi NPP sau</th><th>Kết quả</th><th>Sự cố</th><th>Mốc</th></tr></thead><tbody>'+
+   (n?dl.map(o=>{const g=stp(o,"giao"),r=res(o),I=oInfo(o),ix=issBy(o);
+     return '<tr data-ord="'+esc(o.id)+'" style="cursor:pointer"><td><span class="tem">'+esc(o.code)+'</span><div class="tiny muted">'+esc(o.npp)+'</div></td><td class="num">'+ddmm(rcvOf(o))+'</td><td class="num">'+(o.due?esc(o.due.slice(8)+"/"+o.due.slice(5,7)):"—")+'</td><td class="num">'+hhmm(g.at)+" "+ddmm(g.at)+'</td><td class="r num">'+(stp(o,"ngay").mins!=null?stp(o,"ngay").mins+" phút":"—")+'</td><td class="r num">'+(stp(o,"pi").mins!=null?dur(stp(o,"pi").mins):"—")+'</td>'+
+      '<td><span class="tag '+(r==="Trễ"?"t-bad":r==="Sớm"?"t-info":"t-ok")+'">'+esc(r||"")+'</span></td><td>'+(ix.length?'<span class="pchip bad">'+ix.length+'</span>':'<span class="tiny muted">0</span>')+'</td><td>'+miniTicks(o,I)+'</td></tr>'}).join(""):'<tr><td colspan="9" class="muted">Chưa có đơn giao trong tháng này.</td></tr>')+'</tbody></table></div>';
+  h+='<h2>Sự cố đã xảy ra · '+iss.length+'</h2><div class="tblw"><table class="t"><thead><tr><th>Lúc</th><th>Đơn</th><th>Sự cố</th><th>Người báo</th><th>Xử lý</th><th class="r">Thời gian xử lý</th></tr></thead><tbody>'+
+   (iss.length?iss.map(({t,is})=>'<tr data-ord="'+esc(t.oid)+'" style="cursor:pointer"><td class="num">'+hhmm(is.at)+" "+ddmm(is.at)+'</td><td><span class="tem">'+esc(t.code)+'</span><div class="tiny muted">'+esc(STAGE_TXT[t.stage])+'</div></td><td><b>'+esc(is.type)+'</b>'+(is.note?'<div class="tiny muted">'+esc(is.note)+'</div>':"")+'</td><td>'+esc(is.by||t.who)+'</td><td class="small">'+(is.st==="done"?esc(is.res||"")+(is.resBy?" · "+esc(is.resBy):""):'<span class="pchip '+(is.st==="npp"?"warn":"bad")+'">'+(is.st==="npp"?"chờ NPP":"đang chờ xử lý")+'</span>')+'</td><td class="r num">'+(is.resAt?wdur(workMins(is.at,is.resAt)):wdur(workMins(is.at,now())))+'</td></tr>').join(""):'<tr><td colspan="6" class="muted">Không có sự cố trong tháng này.</td></tr>')+'</tbody></table></div>';
+  return h;
+}
+function miniTicks(o,I){return '<span class="mticks">'+stepsOf(o).map(s=>{const x=I.st[s.k];return '<i class="'+(x.st==="done"?"y":x.st==="lock"?"n":"w")+'" title="'+esc(s.n+(x.st==="done"&&x.at?" · "+hhmm(x.at)+" "+ddmm(x.at):x.st==="lock"?" · chưa tới":" · đang chờ"))+'"></i>'}).join("")+'</span>'}
+/* nhật ký đầy đủ 1 đơn (máy chủ giữ lâu; trong app chỉ có 80 sự kiện gần nhất) */
+async function loadHist(oid){UI.hl=UI.hl||{};if(UI.hl[oid]&&UI.hl[oid].busy)return;UI.hl[oid]={busy:1,ev:(UI.hl[oid]||{}).ev};
+  try{const d=await apiGet("sfHist",auth({oid}));UI.hl[oid]={ev:d&&d.ok?d.events:null}}catch(e){UI.hl[oid]={ev:null}}if(UI.ord===oid)renderOv()}
+
 /* ===== Thống kê ===== */
 function vThongKe(){
   const os=D.orders,today=dkey();
@@ -1775,6 +1871,7 @@ function renderOv(){
   if(UI.issue)h+='<div class="ov" data-ovbg><div class="sheet" role="dialog" aria-modal="true" aria-label="Báo sự cố">'+issueView()+'</div></div>';
   if(UI.more)h+='<div class="ov" data-ovbg><div class="sheet" role="dialog" aria-modal="true" aria-label="Thêm"><div class="shh"><h3>Thêm</h3><button class="x" data-close aria-label="Đóng">✕</button></div><div style="display:grid;gap:8px">'+tabsFor().slice(4).map(k=>'<button class="btn" data-mtab="'+k+'" style="justify-content:flex-start">'+ico(TABN[k][1])+TABN[k][0]+'</button>').join("")+'</div></div></div>';
   if(UI.bell)h+='<div class="ov" data-ovbg><div class="sheet" role="dialog" aria-modal="true" aria-label="Thông báo">'+bellView()+'</div></div>';
+  if(UI.nmap)h+='<div class="ov" data-ovbg><div class="sheet" role="dialog" aria-modal="true" aria-label="Ai nhận gì">'+nmapView()+'</div></div>';
   if(UI.inst)h+='<div class="ov" data-ovbg><div class="sheet" role="dialog" aria-modal="true" aria-label="Cài app">'+installView()+'</div></div>';
   if(P.tutOpen===2||(P.tutOpen&&(UI.create||UI.ord||UI.role||UI.bell||UI.inst))){const S=TUT(),i=S.findIndex(x=>!x.ok);if(i>=0)h+='<div class="tutpill" role="button" tabindex="0" data-tutfull title="Mở cả danh sách bước"><b>Hướng dẫn thử · bước '+(i+1)+'/'+S.length+':</b> '+esc(S[i].t)+'<div class="tiny muted" style="margin-top:2px">'+esc(S[i].x)+'</div></div>'}
   else if(P.tutOpen)h+='<div class="ov" data-ovbg data-tutbg style="align-items:flex-end;justify-content:flex-end;background:transparent;pointer-events:none"><div class="sheet" style="pointer-events:auto;width:min(420px,100%);max-height:70vh;margin:0 12px 84px 0;border-radius:18px;box-shadow:0 12px 40px #0004" role="dialog" aria-label="Hướng dẫn thử">'+tutView()+'</div></div>';
@@ -1793,7 +1890,7 @@ function bellView(){
   const L=D.events.filter(e=>P.role==="admin"||isMgr()||forMe(e)).slice(0,60);
   P.seen=MAXSEQ;saveP();setTimeout(()=>{const b=$("#bellBtn .badge");if(b)b.remove()},0);
   return '<div class="shh"><h3>Thông báo</h3><button class="x" data-close aria-label="Đóng">✕</button></div>'+
-   '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" data-a3="push">'+ico("bell",16)+(pushOn()?"Thông báo đẩy đang bật":"Bật thông báo trên máy này")+'</button><button class="btn sm" data-a3="testting">Nghe thử chuông</button></div>'+
+   '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" data-a3="push">'+ico("bell",16)+(pushOn()?"Thông báo đẩy đang bật":"Bật thông báo trên máy này")+'</button><button class="btn sm" data-a3="testting">Nghe thử chuông</button><button class="btn sm" data-a3="nmap">Ai nhận gì · qua kênh nào</button></div>'+
    '<div class="tiny muted" style="margin-bottom:8px">Chấm đỏ: việc cần bạn làm ngay (có chuông, đẩy ra màn hình khoá) · chấm xanh: cập nhật · chữ mờ: chỉ ghi nhận (không làm phiền).</div>'+
    (L.length?'<div class="card">'+L.map(e=>'<div class="qrow lv'+(e.lv==null?1:e.lv)+'" '+(e.oid?'data-ord="'+esc(e.oid)+'" style="cursor:pointer"':"")+'><span class="num tiny muted" style="width:64px">'+hhmm(e.at)+'<br>'+ddmm(e.at)+'</span><div style="flex:1;min-width:0"><b class="small">'+esc(e.t)+'</b><div class="tiny muted">'+esc(e.b||"")+'</div><div class="tiny" style="color:var(--steel)">'+esc(e.by||"")+(forMe(e)?" · gửi tới bạn":"")+'</div></div></div>').join("")+'</div>':'<div class="empty">Chưa có thông báo.</div>');
 }
@@ -1865,6 +1962,8 @@ function wire(){
   $$("#main [data-a3]").forEach(b=>b.onclick=()=>a3(b.dataset.a3));
   /* v2.1 */
   $$("#main [data-cgo]").forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.cgo.split(":");if(k==="giao"){P.tab="giao";UI.pday=d;saveP();render();window.scrollTo(0,0)}});
+  $$("[data-hm]").forEach(b=>b.onclick=()=>{UI.hm=b.dataset.hm;render()});
+  const hq=$("#hq");if(hq)hq.oninput=()=>{UI.hq=hq.value;const c=hq.selectionStart;render();const n=$("#hq");if(n){n.focus();n.setSelectionRange(c,c)}};
   $$("[data-pday]").forEach(b=>b.onclick=()=>{UI.pday=b.dataset.pday;UI.plan=null;render()});
   $$("[data-a2]").forEach(b=>b.onclick=()=>{const k=b.dataset.a2;if(k==="auto")runAuto();else if(k==="send")sendPlan();else{UI.plan=null;render()}});
   $$("[data-pwho]").forEach(s=>s.onchange=()=>{UI.plan.news[+s.dataset.pwho].who=s.value;render()});
@@ -1900,7 +1999,7 @@ function wireOv(){
   $$("#ovs [data-ity]").forEach(b=>b.onclick=()=>{UI.issue.note=($("#issNote")||{}).value||UI.issue.note;UI.issue.type=b.dataset.ity;renderOv()});
   $$("#ovs [data-isr]").forEach(b=>b.onclick=()=>{const[id,k]=b.dataset.isr.split(":");issueRes(id,k,k==="move"?($("#ism_"+id)||{}).value:"")});
 }
-function closeOv(){UI.create=null;UI.paste=0;UI.role=0;UI.bell=0;UI.inst=0;UI.issue=0;UI.more=0;if(UI.ord){UI.ord=null;history.replaceState(null,"",location.pathname)}renderOv();render()}
+function closeOv(){UI.nmap=0;UI.create=null;UI.paste=0;UI.role=0;UI.bell=0;UI.inst=0;UI.issue=0;UI.more=0;if(UI.ord){UI.ord=null;history.replaceState(null,"",location.pathname)}renderOv();render()}
 async function a3(k){
   if(k==="logout"){UI.role=0;logout();return}
   if(k==="push"){await enablePush();renderOv();return}
@@ -1908,6 +2007,7 @@ async function a3(k){
   if(k==="hideInst"){P.hideInst=1;saveP();render();return}
   if(k==="doinstall"&&DEFER){const d=DEFER;DEFER=null;try{d.prompt()}catch(e){}UI.inst=0;renderOv();return}
   if(k==="testting"){ting(true,2);return}
+  if(k==="nmap"){UI.bell=0;UI.role=0;UI.nmap=1;renderOv();return}
   if(k==="reseed"){await seed(false);return}
   if(k==="addPart"){const n=$("#ptName").value.trim(),ty=($("#ptType")||{}).value||"part";if(!n){toast("Nhập tên nhân viên","");return}
     if(D.staff.some(s=>s.name===n)){toast("Tên đã có","Đặt tên khác để phân biệt.");return}
@@ -1945,6 +2045,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 setInterval(()=>{const t=P.role==="nv"&&myTasks().find(x=>x.st==="run");const c=$("#runClock");if(t&&c){const rem=(t.plan-worked(t))*60;c.textContent=clock(rem);c.style.color=rem<0?"#F6C2B8":"#fff";const b=$("#runBar");if(b)b.style.width=Math.min(100,worked(t)/t.plan*100)+"%";const tx=$("#runTxt");if(tx&&rem<0)tx.textContent="quá giờ dự kiến — báo sự cố nếu có vướng mắc"}
   const nc=$("#nextClock");if(nc){const d=(now()-(+nc.dataset.at))/1000;nc.textContent=clock(Math.abs(d))}
   if(UI.urg&&P.role==="nv"&&!UI.urgT){UI.urgT=setInterval(()=>{if(!UI.urg){clearInterval(UI.urgT);UI.urgT=null;return}ting(true,1)},2600)}},1000);
+setInterval(localAlarms,20000);setTimeout(localAlarms,4000);
 setInterval(()=>{const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!$(".sheet input:focus"))softRender()},30000);
 
 /* ===== Dữ liệu mẫu (mã hàng thật trong tab Master, định mức thật; tên NPP thật, đơn giả) ===== */

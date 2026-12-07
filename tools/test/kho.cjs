@@ -25,6 +25,19 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ĐẠT ' : 'LỖI ') + m)
   ok((await pg.textContent('#main')).includes('chuyển từ'), 'việc chưa xong hôm trước tự sang lịch hôm nay (giữ người cũ)');
   ok(/\d{2}:\d{2}–\d{2}:\d{2}/.test(await pg.textContent('#main')), 'việc của tôi có giờ bắt đầu – kết thúc');
   ok(await pg.isVisible('#runClock'), 'việc đang làm có đồng hồ đếm ngược');
+  // chuông nhắc trong app khi còn ≤ 10 phút theo định mức (máy chủ nhắc bằng thông báo đẩy khi app đóng)
+  await pg.clock.setFixedTime(new Date('2026-12-08T10:33:00+07:00')); const al = await pg.waitForFunction(() => document.querySelector('#toasts').textContent.includes('phút theo định mức'), null, { timeout: 25000 }).then(() => true).catch(() => false);
+  ok(al, 'còn ≤ 10 phút ⇒ chuông + thẻ nhắc có nút Xin thêm 15 phút');
+  await shot('k1b_nhac');
+  await pg.clock.setFixedTime(new Date('2026-12-08T10:20:00+07:00'));
+  // xin thêm thời gian từ thẻ đang làm
+  const p0 = T('t2').plan; await pg.click('[data-t="more"]'); await pg.waitForTimeout(400);
+  ok(T('t2').plan === p0 + 15 && T('t2').ext === 15, 'bấm +15 phút ⇒ định mức việc tăng 15 phút');
+  ok(M.S.events.some(e => e.k === 'more' && e.to.includes('ql')), 'Đàm Hà được báo nhân viên xin thêm thời gian');
+  // bấm nút "Xin thêm 15 phút" trên thông báo màn hình khoá ⇒ app mở #t=<việc>:more
+  await pg.evaluate(() => { location.hash = '#t=t2:more'; }); await pg.waitForTimeout(500);
+  ok(T('t2').ext === 30, 'nút trên thông báo màn hình khoá cũng xin thêm được (lần 2: tổng 30 phút)');
+  ok(M.S.events.filter(e => e.k === 'more').slice(-1)[0].lv === 2, 'xin thêm từ 30 phút ⇒ Đàm Hà nhận chuông');
   await shot('k1_viec');
   // 2. Báo sự cố: chọn loại, ghi chú ⇒ việc dừng, Đàm Hà nhận chuông mức 2
   await pg.click('[data-t="issue"]'); await pg.waitForTimeout(200);
@@ -69,6 +82,17 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ĐẠT ' : 'LỖI ') + m)
   ok(pm.every(x => !M.S.tasks.some(t => t.id === x.id && t.who === 'Thảo')), 'việc buổi chiều của Thảo đã được chia cho người khác');
   ok(M.S.events.some(e => e.to.includes('Thảo') && /đã đổi|bỏ/.test((e.t || '') + (e.b || ''))), 'Thảo được báo lịch đã đổi');
   ok(M.S.tasks.filter(t => (t.who === 'Thảo' || t.pair === 'Thảo') && t.date === '2026-12-08' && t.st === 'new' && t.pEnd).every(t => vnMin(t.pEnd) <= 12 * 60 + 1), 'việc mới của Thảo hôm nay đều kết thúc trước 12:00');
+  // 6b. Lịch sử: đơn đã giao + sự cố, nhật ký đầy đủ của đơn; bảng ai nhận gì
+  await pg.click('[data-tab="tong"]:visible'); await pg.waitForTimeout(200); await pg.click('[data-flt="hist"]'); await pg.waitForTimeout(300);
+  const mt = await pg.textContent('#main');
+  ok(mt.includes('Đơn đã giao') && mt.includes('Sự cố đã xảy ra') && mt.includes('Thiếu hàng'), 'Toàn cảnh ▸ Lịch sử: đơn đã giao + sự cố đã xảy ra (kể cả đã xử lý)');
+  await shot('k6_lichsu');
+  await pg.evaluate(id => { location.hash = '#o=' + id; }, nd.id); await pg.waitForTimeout(600);
+  ok(M.S.calls.includes('sfHist'), 'mở đơn ⇒ tải nhật ký đầy đủ từ máy chủ');
+  ok((await pg.textContent('#ovs')).includes('Sự cố của đơn'), 'hành trình đơn có mục Sự cố của đơn');
+  await closeAll(); await pg.click('#bellBtn'); await pg.waitForTimeout(200); await pg.click('[data-a3="nmap"]'); await pg.waitForTimeout(200);
+  ok((await pg.textContent('#ovs')).includes('Ai nhận gì') && (await pg.textContent('#ovs')).includes('Còn 10 phút theo định mức'), 'bảng "Ai nhận gì, qua kênh nào" có nhắc trước hạn');
+  await shot('k7_nmap'); await closeAll();
   // 7. Nhân sự: thêm part-time không cần số giờ
   await pg.click('[data-tab="nhansu"]:visible').catch(async () => { await pg.click('#moreBtn'); await pg.click('[data-mtab="nhansu"]'); }); await pg.waitForTimeout(300);
   await pg.fill('#ptName', 'Minh'); await pg.click('[data-a3="addPart"]'); await pg.waitForTimeout(400);

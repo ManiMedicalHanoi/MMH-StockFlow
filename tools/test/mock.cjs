@@ -59,6 +59,7 @@ module.exports = function (opt) {
       if (opt.noMaster) return { ok: false, code: 'NOACCESS', error: 'Chưa đọc được tab Master (giả lập).' };
       const m = require('../../data/master.json'); return { ok: true, codes: m.codes, norms: m.norms, at: Date.now(), src: 'Order Processing Tracking ▸ Master (giả lập)' };
     },
+    sfHist(p) { const ev = S.events.slice().reverse().filter(e => !p.oid || e.oid === p.oid); return { ok: true, events: (opt.histExtra || []).filter(e => !p.oid || e.oid === p.oid).concat(ev) }; },
     sfPush(p) { S.push.push(p); return { ok: true, on: p.op !== 'off' }; },
     sfTick() { return { ok: true, n: 0 }; }
   };
