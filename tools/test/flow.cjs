@@ -13,7 +13,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ĐẠT ' : 'LỖI ') + m)
   const ctx = await b.newContext(Object.assign({}, devices['Pixel 7'], { timezoneId: 'Asia/Ho_Chi_Minh', locale: 'vi-VN' }));
   await ctx.route(/script\.google\.com/, M.route);
   const pg = await ctx.newPage();
-  await pg.clock.setFixedTime(new Date('2026-12-07T09:10:00+07:00'));
+  await pg.clock.setFixedTime(new Date('2026-12-08T09:10:00+07:00'));
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(BASE); await pg.waitForTimeout(600);
   const shot = async n => { if (OUT) await pg.screenshot({ path: path.join(OUT, n + '.png') }); };
@@ -28,19 +28,27 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ĐẠT ' : 'LỖI ') + m)
   ok(await pg.isVisible('.hello'), 'vào màn Cần làm');
   ok(await pg.isVisible('#instBtn'), 'thanh trên có nút Cài app');
   await shot('02_can_ss');
-  const closeAll = async () => { for (let i = 0; i < 3; i++) { const x = await pg.$('#ovs [data-close]'); if (!x) break; await x.click().catch(() => {}); await pg.waitForTimeout(150); } };
+  const closeAll = async () => { for (let i = 0; i < 3; i++) { const x = await pg.$('#ovs [data-close]:visible'); if (!x) break; await x.click().catch(() => {}); await pg.waitForTimeout(150); } };
   const role = async r => { await closeAll(); await pg.click('#roleBtn'); await pg.click('[data-role="' + r + '"]'); await pg.waitForTimeout(300); };
   const open = async code => { await pg.evaluate(c => { location.hash = ''; }, code); const id = M.S.orders.find(o => o.code === code).id; await pg.evaluate(id => { location.hash = '#o=' + id; }, id); await pg.waitForTimeout(400); };
   const up = async (sel) => { await pg.setInputFiles(sel, IMG); await pg.waitForTimeout(500); };
   // tạo đơn
   await pg.click('[data-tab="don"]:visible'); await pg.click('#newOrd'); await pg.waitForTimeout(200);
   await pg.selectOption('#cNpp', 'Meci'); await pg.waitForTimeout(150);
-  ok((await pg.textContent('.sheet')).includes('/3 đơn lớn'), 'form tạo đơn hiện số đơn tháng theo SOP (3 lớn / 5 bổ sung)');
+  ok((await pg.textContent('.sheet')).includes('/3 đơn lớn'), 'form tạo đơn hiện số đơn tháng (3 lớn / 5 bổ sung)');
+  // dòng hàng theo mã (đối chiếu tab Master), dán nhiều dòng từ Excel
+  await pg.click('#cPasteT'); await pg.fill('#cPaste', '3612558212\t200\t1\n437128\t6\t2\nXYZ-999\t5\t2'); await pg.click('#cPasteGo'); await pg.waitForTimeout(300);
+  ok((await pg.textContent('.sheet')).includes('REAMERS 21mm #25'), 'mã hàng tra ra tên + nhóm hàng từ tab Master');
+  ok((await pg.textContent('.sheet')).includes('Chưa có trong danh mục'), 'mã lạ báo chưa có trong danh mục');
+  await pg.selectOption('[data-lg="2"]', 'Composite'); await pg.waitForTimeout(200);
   await pg.fill('#cPo', 'PO-TEST-01'); await up('#fs_po_po');
   await shot('03_create');
   await pg.click('#cSave'); await pg.waitForTimeout(800);
   const o = M.S.orders.find(x => x.po === 'PO-TEST-01'); ok(!!o, 'đơn mới lưu lên máy chủ: ' + (o && o.code));
   ok(o && o.kind === 'lon' && o.rcv > 0, 'đơn có loại + giờ nhận PO');
+  const u1 = o && o.units.find(u => u.k === '1|Nong giũa');
+  ok(o && o.lines.length === 3 && u1 && u1.m[0] === 2 && u1.m[1] === 20 && u1.m[2] === 4, 'định mức: 200 cái Nong giũa = lấy 2 · dán 20 · kiểm 4 phút (0,01 · 0,10 · 0,02 phút/cái)');
+  const u2 = o && o.units.find(u => u.k === '2|Tẩy trắng'); ok(u2 && u2.m[1] === 10.8, 'Tẩy trắng 6 cái dán tem 10,8 phút (1,8 phút/cái)');
   const code = o.code;
   await pg.click('[data-a="tonOk"]'); await pg.waitForTimeout(500);
   const ev1 = M.S.events.find(e => e.k === 'ngayReq' && e.o === code); ok(ev1 && ev1.lv === 2 && ev1.to.includes('ql'), 'kiểm tồn ⇒ sự kiện xin ngày giao mức 2 tới Đàm Hà');
@@ -59,15 +67,25 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ĐẠT ' : 'LỖI ') + m)
   const o2 = M.S.orders.find(x => x.code === code); ok(o2.amount === 20000000 && o2.steps.pi.done && o2.steps.pi.mins != null, 'PI lưu giá trị + số phút làm việc (P2-03): ' + (o2.steps.pi && o2.steps.pi.mins));
   await open(code); await up('#fs_chot_email'); await pg.click('[data-a="chotOk"]'); await pg.waitForTimeout(500);
   ok(M.S.orders.find(x => x.code === code).steps.chot.done, 'NPP chốt đơn');
-  // Đàm Hà giao việc
+  // Đàm Hà phân việc tự động
   await role('ql'); await pg.click('[data-tab="giao"]:visible'); await pg.waitForTimeout(200);
-  await pg.click('[data-asel="' + o.id + '"]').catch(() => {}); await pg.waitForTimeout(200);
+  await pg.click('[data-a2="auto"]'); await pg.waitForTimeout(400);
   await shot('07_giao');
+  ok((await pg.textContent('#main')).includes('Đề xuất cho'), 'có bảng đề xuất phân việc');
   await pg.click('[data-a2="send"]', { timeout: 5000 }); await pg.waitForTimeout(600);
-  const ts = M.S.tasks.filter(t => t.oid === o.id); ok(ts.length >= 3, 'giao ' + ts.length + ' việc đóng gói');
-  const asg = M.S.events.find(e => e.k === 'assign' && e.o === code); ok(asg && asg.lv === 2, 'giao việc ⇒ thông báo mức 2 tới nhân viên');
+  const ts = M.S.tasks.filter(t => t.oid === o.id); ok(ts.some(t => t.stage === 0), 'đã giao việc lấy hàng cho đơn mới (' + ts.length + ' việc)');
+  ok(ts.every(t => t.date && t.units && t.units.length && t.plan > 0), 'việc có ngày làm, phần hàng, định mức');
+  const asg = M.S.events.find(e => e.k === 'assign' && (e.lines || []).some(l => l.includes(code))); ok(asg && asg.lv === 2, 'giao việc ⇒ thông báo mức 2 kèm lịch giờ tới nhân viên');
+  // phần còn lại (nếu có) phân tiếp ở ngày sau
+  for (const d of [1, 2]) { await pg.click('[data-pday]:nth-child(' + (d + 1) + ')').catch(() => {}); await pg.waitForTimeout(200); const b = await pg.$('[data-a2="auto"]'); if (b) { await b.click(); await pg.waitForTimeout(300); const s = await pg.$('[data-a2="send"]:not([disabled])'); if (s) { await s.click(); await pg.waitForTimeout(500); } } }
   // nhân viên làm cả 3 khâu: đánh dấu xong qua máy chủ giả (nhanh)
-  M.S.tasks.forEach(t => { if (t.oid === o.id) { t.st = 'done'; t.doneAt = Date.parse('2026-12-07T09:00:00+07:00'); t.used = t.plan; t._ver++; } }); M.S.ver++;
+  // đánh dấu xong mọi phần hàng của đơn (giả lập nhân viên làm xong cả 3 khâu)
+  const ord = M.S.orders.find(x => x.id === o.id);
+  [0, 1, 2].forEach(st => { const need = ord.units.filter(u => u.m[st] > 0); const have = M.S.tasks.filter(t => t.oid === o.id && t.stage === st);
+    have.forEach(t => { t.st = 'done'; t.doneAt = Date.parse('2026-12-07T09:00:00+07:00'); t.used = t.plan; t._ver++; });
+    const got = {}; have.forEach(t => t.units.forEach(([k, f]) => got[k] = (got[k] || 0) + f));
+    const miss = need.filter(u => (got[u.k] || 0) < .999); if (miss.length) M.S.tasks.push({ id: 'tx' + st, oid: o.id, code, stage: st, units: miss.map(u => [u.k, 1 - (got[u.k] || 0)]), cartons: miss.map(u => u.ct), plan: 5, who: 'Hậu', st: 'done', doneAt: Date.parse('2026-12-07T09:00:00+07:00'), used: 5, _ver: 1 }); });
+  M.S.ver++;
   await pg.waitForTimeout(4500);
   // Kế toán: thanh toán một phần
   await role('kt'); await open(code);
