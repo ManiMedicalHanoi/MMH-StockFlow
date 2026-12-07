@@ -1,0 +1,21 @@
+# MMH StockFlow — quy tắc cho Claude
+
+Kho CÔNG KHAI (GitHub Pages từ `main`, https://manimedicalhanoi.github.io/MMH-StockFlow/). Người dùng là nhân sự MANI Medical Hanoi — **trả lời bằng tiếng Việt**.
+App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiểm tồn ⇒ Đàm Hà xác nhận ngày giao ≤ 30 phút ⇒ Đàm Việt gửi xác nhận + PI cho NPP ≤ 3 giờ
+⇒ NPP chốt ⇒ kho lấy hàng · dán tem · kiểm đóng thùng ⇒ Kế toán xác nhận đủ tiền ⇒ hải quan (đơn xuất khẩu) ⇒ giao hàng ⇒ Kế toán xuất HĐ VAT trong ngày giao).
+Đang là **bản thử** (dữ liệu thử riêng, không đụng file thật của Đàm Hà / Đàm Việt). Chuyển từ `MMH-FY67-Turnover/stockflow/` sang kho này ngày 07/12/2026 (chỗ cũ là trang tự chuyển).
+
+- App 1 file `index.html` + `sw.js` + `manifest.webmanifest` + `icons/`. Vá theo lớp hoặc sửa thẳng, giữ phong cách Style M (Aptos, navy `#2C4A5E`, không emoji).
+- Máy chủ: Training Hub ▸ `backends/training/RH_StockFlow.gs` ở kho riêng tư `ManiMedicalHanoi/mmh-backend` (action `sf*`), thông báo đẩy `tools/push/sf-push.mjs` + workflow `sf-push.yml`.
+  Sửa backend ⇒ PR ở kho đó, gộp TRƯỚC, đợi Deploy xanh rồi mới gộp app. `script.google.com` bị chặn trong môi trường Claude ⇒ thử bằng máy chủ giả lập.
+- **2 cách vào**: email công ty (phiên Training Hub `localStorage.mmh_tk`, dùng chung Report Hub / CRM; vai theo tab THAM GIA, Admin phân vai ở mục **Người thử**; người thật không đổi vai được)
+  và **mã thử** (một người đóng mọi vai, đổi vai bằng nút tên). Lệnh gọi máy chủ dùng `auth({...})` (tự gắn `tk` / `pin` / `who` / `role`).
+- **Mức thông báo** (`LV` trong index.html, máy chủ giữ `lv`): 2 = việc người nhận phải làm ngay (chuông, đẩy ra màn hình khoá, email người thật) · 1 = cập nhật (đẩy, không chuông)
+  · 0 = chỉ ghi hộp thông báo (bấm nhận, bắt đầu, tích thùng…). Sự kiện mới ⇒ thêm vào `LV`. Ngoài 7:00–20:00 máy chủ chỉ đẩy mức 2.
+- **Giờ làm việc** cho hạn 30 phút (P2-02) và 3 giờ (P2-03): 8:15–12:00, 13:00–17:00, nghỉ Chủ nhật (`workMins` app = `sfWorkMins_` máy chủ — sửa 1 nơi chép nơi kia).
+  Máy chủ tự nhắc / leo thang (`sfTick_` trong hwWarm 5 phút): ngày giao 20 / 30 phút, phản hồi NPP 2 / 3 giờ, sắp giao chưa có tiền, giao hôm nay chưa đóng thùng, đã giao chưa HĐ VAT, việc chưa nhận 15 phút, tổng hợp 17:15 cho GĐ / HOD.
+- Đổi file ⇒ tăng `VERSION` (index.html) và `V` trong `sw.js` khi đổi quy tắc lưu đệm.
+- Kiểm thử (Playwright có sẵn): `python3 -m http.server 8792` ở gốc kho, rồi
+  `NODE_PATH=$(npm root -g) node tools/test/flow.cjs` (trọn luồng 1 đơn) · `tools/test/real.cjs` (đăng nhập email, phân vai) · `tools/test/cap.cjs <thư mục> [vai…]` (ảnh 1440 + iPhone, giờ cố định 10:20 VN).
+  Máy chủ giả lập có trạng thái: `tools/test/mock.cjs`. Lệnh máy chủ mới ⇒ thêm vào mock.
+- Không đưa email nhân sự, số liệu đơn hàng thật vào kho này.
