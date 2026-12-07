@@ -29,7 +29,7 @@ a{color:var(--ink)}
 .num{font-variant-numeric:tabular-nums}
 /* thanh trên */
 #top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:10px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
-.logo{width:34px;height:34px;border-radius:var(--r1);background:#FFE100;color:var(--ink);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo{width:34px;height:34px;border-radius:9px;background:#2C4A5E;object-fit:cover;color:var(--ink);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .appn{font-weight:700;color:var(--ink);font-size:16px;white-space:nowrap}
 .appn small{display:block;font-weight:400;color:var(--sub);font-size:12px}
 #top .sp{flex:1}
@@ -434,7 +434,7 @@ body.wide #main{max-width:none}
 /* MMH StockFlow v2.0 (07/12/2026) — bản thử, kho riêng MMH-StockFlow. Máy chủ: Training Hub ▸ RH_StockFlow.gs (action sf*). Dữ liệu thử riêng, không đụng file thật. */
 (function(){
 "use strict";
-const VERSION="2.3";
+const VERSION="2.4";
 const API="https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
 const VAPID="BI6HyiX5a_bjysyRhpTXX02o0AWqCxtMVGcr3LKhxJUvRStnbGEM_-PYlSwUYMpcnlr8xWxh_MbhZcZ6_5Btnlw";
 const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
@@ -923,7 +923,7 @@ function render(){
   const evMine=D.events.filter(forMe).filter(e=>(e.lv==null||e.lv>=1)&&e.seq>(P.seen||0)&&!(e.by===myName()&&e.role===P.role)).length;
   const ini=((r.n||"?").trim().split(/\s+/).slice(-1)[0]||"?")[0];
   app.innerHTML=
-   '<div id="top"><span class="logo">M</span><div class="appn">StockFlow<small>'+(REAL()?"Bản thử · tài khoản thật":"Bản thử · mã thử")+'</small></div><div class="sp"></div>'+
+   '<div id="top"><img class="logo" src="icons/icon-192.png?v=3" alt=""><div class="appn">StockFlow<small>'+(REAL()?"Bản thử · tài khoản thật":"Bản thử · mã thử")+'</small></div><div class="sp"></div>'+
    (SAVING?'<span class="savedot" title="Đang lưu"><i></i><span class="hideM">Đang lưu</span></span>':"")+(!LIVE&&BOOTED?'<span class="tag t-bad">Mất kết nối</span>':"")+
    (!STANDALONE?'<button class="ibtn" id="instBtn" title="Cài app lên máy này">'+ico("install",18)+'<span class="hideM">Cài app</span></button>':"")+
    (canSwitch()?'<button class="ibtn" id="tutBtn" aria-label="Hướng dẫn thử" title="Hướng dẫn thử">'+ico("help",19)+'</button>':"")+
@@ -969,7 +969,7 @@ function loginView(){
   else real='<form id="lgForm" autocomplete="on"><label class="f" for="lgEmail">Email công ty</label><input class="in" id="lgEmail" type="email" name="username" autocomplete="username" inputmode="email" value="'+esc(L.email)+'" placeholder="ten@mani.inc">'+
     '<label class="f" for="lgPw">Mật khẩu (nếu đã đặt ở Report Hub / CRM)</label><input class="in" id="lgPw" type="password" name="password" autocomplete="current-password" placeholder="Để trống nếu chưa có — nhận mã qua email">'+
     '<button class="btn pri big" type="submit" id="lgEmailGo" style="margin-top:12px">Đăng nhập</button></form><button class="lnk" id="lgCodeGo" style="margin-top:8px">Nhận mã 6 số qua email</button>';
-  return '<div class="login"><div class="lgh"><span class="logo" style="width:46px;height:46px;font-size:20px">M</span><div><h1 style="margin:0">MMH StockFlow</h1><div class="muted">Xử lý đơn hàng Back office · PO đến giao hàng</div></div></div>'+
+  return '<div class="login"><div class="lgh"><img class="logo" src="icons/icon-192.png?v=3" alt="" style="width:46px;height:46px"><div><h1 style="margin:0">MMH StockFlow</h1><div class="muted">Xử lý đơn hàng Back office · PO đến giao hàng</div></div></div>'+
   (!STANDALONE?'<button class="instcard" id="lgInst">'+ico("install",22)+'<span><b>Cài app lên điện thoại</b><br><span class="small muted">Mở như ứng dụng thật, nhận thông báo trên màn hình khoá</span></span></button>':"")+
   '<div class="card pad"><div class="b" style="color:var(--ink);font-size:16px">Thử thật bằng tài khoản của bạn</div><div class="small muted">Mỗi người đăng nhập email công ty trên máy của mình và làm đúng vai của mình (Admin phân vai). Thông báo và email tới đúng người.</div>'+real+'<div id="lgErr" class="small" style="color:var(--bad);margin-top:8px"></div></div>'+
   '<details class="card pad" id="lgPinBox" style="margin-top:12px"'+(L.open?" open":"")+'><summary class="b" style="color:var(--ink);cursor:pointer">Thử một mình nhiều vai (mã thử)</summary>'+
