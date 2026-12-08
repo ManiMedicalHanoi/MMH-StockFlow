@@ -32,3 +32,15 @@ App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiể
 - **v2.2 (08/12/2026, người dùng: lịch sử, thông báo ra ngoài, chuông trước hạn)**: Toàn cảnh ▸ **Lịch sử** (`vHist`, máy chủ `sfHist`: mọi bước hoàn thành + sự cố, lọc theo loại); hành trình đơn có nhật ký đầy đủ + mục "Sự cố của đơn".
   Chuông ▸ **Ai nhận gì · qua kênh nào** (`NMAP`: bước ⇒ người nhận ⇒ chuông / đẩy / email ⇒ nhắc & cảnh báo). Nhắc trên máy (`localAlarms`, 20 giây / lần): đến giờ bắt đầu, việc còn ≤ 10 phút (nút **+15 phút** ⇒ `tAct more`).
   Thông báo đẩy có nút "Xin thêm 15 phút" / "Mở việc" (`sw.js`, link `#t=<việc>[:more]`), số trên biểu tượng app (`appBadge`). Widget màn hình chính KHÔNG có với web app.
+
+- **v2.5 (08/12/2026, người dùng: quỹ thời gian kho + mã đăng nhập kho)** — máy chủ `RH_StockFlow.gs` v1.4 + `RH_StockFlowKho.gs` (mmh-backend):
+  - **Mã đăng nhập kho**: Đàm Hà thêm người (Chính thức · Part-time · Nhân sự MMH hỗ trợ — `staff.type` full | part | help) ⇒ cấp mã 6 số (`sfCode` op list | new | off, tab ẩn **MÃ KHO**).
+    Người vào bằng mã (`P.mode="code"`, `P.sc`, `auth()` gửi `sc`) chỉ thấy Việc của tôi + Giờ làm; máy chủ chỉ trả việc của họ (`sfkBoot_`) và chỉ nhận lệnh sửa việc / giờ làm của chính họ (`sfkCheck_` ⇒ `DENY`).
+  - **Giờ làm gửi Đàm Hà XÁC NHẬN** (không phải phê duyệt): `avail[ngày] = {s, st: "wait" | "ok", req, conf, by, ok, okBy, leave: "day" | "part", note}`; khai / báo nghỉ trước 10 ngày làm việc, gửi nhiều ngày 1 lần (`hSave`).
+    Đàm Hà đặt thay = đã xác nhận; Quỹ giờ ▸ "Giờ làm chờ bạn xác nhận" (`hConfirm`). Máy chủ nhắc Đàm Hà khi chờ > 30 phút làm việc.
+  - **Quỹ giờ** (tab `quy`, `vQuy`): giờ làm − **quỹ việc khác** (chính thức 60 phút / ngày, chia theo giờ làm, sửa từng người ở Nhân sự; part-time / hỗ trợ 0) = giờ cho đơn hàng;
+    ô "Dùng quỹ việc khác" theo ngày (`P.rsvUse`, chỉ trên máy Đàm Hà). Từng người: thanh xong / đang làm / chờ / mới giao / việc khác / trống. **Dừng giao việc** (`staff.stop[ngày]` = giờ dừng ⇒ cắt khung giờ, phần còn lại bỏ khỏi quỹ);
+    người hỗ trợ xong việc bấm "Xong việc hỗ trợ" (không tính giờ dư). **Dự báo 7 ngày** (`forecast`): giờ làm cộng dồn so với thời gian đóng gói còn lại của đơn đến hạn (`needMins`, kiểm cặp × 2) ⇒ Đủ / Sát / Thiếu, cảnh báo ở Cần làm (`fcAlert`) với cách bù.
+  - **Phân việc**: tích chọn từng dòng đề xuất (`n.off`), kéo khối đề xuất sang hàng người khác (`movePlan`, máy tính), giờ trống từng người sau khi phân.
+  - **Nhật ký việc kho**: máy chủ ghi tab **NHẬT KÝ VIỆC KHO** mỗi khi việc xong / báo sự cố (`sfkLog_`); Thống kê ▸ Việc kho đã hoàn thành (`doneLog`, link `D.links.log`).
+  - Lớp `.seg` đã dùng cho thanh tiến độ ⇒ nút chọn nhóm dùng `.pick`. Kiểm thử thêm `tools/test/quy.cjs`.
