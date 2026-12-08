@@ -68,13 +68,13 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ĐẠT ' : 'LỖI ') + m)
   await role('nv:Thảo'); await pg.click('[data-tab="gio"]:visible'); await pg.waitForTimeout(200);
   const k = 's-thao|2026-12-08';
   await pg.click('[data-hpre="' + k + ':1"]'); await pg.waitForTimeout(200); await shot('k4_gio');
-  await pg.click('[data-hsave="' + k + '"]'); await pg.waitForTimeout(500);
+  await pg.click('[data-hsend]'); await pg.waitForTimeout(500);
   const th = M.S.staff.find(s => s.name === 'Thảo');
   ok(JSON.stringify(th.avail['2026-12-08'].s) === JSON.stringify([['08:15', '12:00']]), 'lưu khung giờ 8:15–12:00 (không còn "cả ngày" / số giờ part-time)');
   const av = M.S.events.find(e => e.k === 'avail' && e.to.includes('ql')); ok(av && av.lv === 2, 'Đàm Hà nhận chuông khi Thảo đổi giờ làm: ' + (av && av.t));
   // 6. Đàm Hà: Cần làm có "đổi giờ làm" ⇒ Phân việc ⇒ tự động phân, việc của Thảo vượt giờ được chia lại
   await role('ql'); await pg.click('[data-tab="can"]:visible'); await pg.waitForTimeout(200);
-  ok((await pg.textContent('#main')).includes('Thảo đổi giờ làm'), 'Cần làm của Đàm Hà có thẻ "Thảo đổi giờ làm"');
+  ok((await pg.textContent('#main')).includes('Thảo gửi giờ làm') && (await pg.textContent('#main')).includes('chờ xác nhận'), 'Cần làm của Đàm Hà có thẻ "Thảo gửi giờ làm · chờ xác nhận"');
   await pg.click('[data-cgo^="giao:"]'); await pg.waitForTimeout(300);
   await pg.click('[data-a2="auto"]'); await pg.waitForTimeout(400); await shot('k5_phanlai');
   await pg.click('[data-a2="send"]'); await pg.waitForTimeout(600);
@@ -83,7 +83,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ĐẠT ' : 'LỖI ') + m)
   ok(M.S.events.some(e => e.to.includes('Thảo') && /đã đổi|bỏ/.test((e.t || '') + (e.b || ''))), 'Thảo được báo lịch đã đổi');
   ok(M.S.tasks.filter(t => (t.who === 'Thảo' || t.pair === 'Thảo') && t.date === '2026-12-08' && t.st === 'new' && t.pEnd).every(t => vnMin(t.pEnd) <= 12 * 60 + 1), 'việc mới của Thảo hôm nay đều kết thúc trước 12:00');
   // 6b. Lịch sử: đơn đã giao + sự cố, nhật ký đầy đủ của đơn; bảng ai nhận gì
-  await pg.click('[data-tab="tong"]:visible'); await pg.waitForTimeout(200); await pg.click('[data-flt="hist"]'); await pg.waitForTimeout(300);
+  await pg.click('[data-tab="tong"]:visible', { timeout: 1500 }).catch(async () => { await pg.click('#moreBtn'); await pg.click('[data-mtab="tong"]'); }); await pg.waitForTimeout(200); await pg.click('[data-flt="hist"]'); await pg.waitForTimeout(300);
   const mt = await pg.textContent('#main');
   ok(mt.includes('Đơn đã giao') && mt.includes('Sự cố đã xảy ra') && mt.includes('Thiếu hàng'), 'Toàn cảnh ▸ Lịch sử: đơn đã giao + sự cố đã xảy ra (kể cả đã xử lý)');
   await shot('k6_lichsu');
