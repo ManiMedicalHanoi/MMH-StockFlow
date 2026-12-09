@@ -69,3 +69,8 @@ App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiể
 - **v2.8 (10/12/2026, người dùng: "bấm từng nút phải ra danh sách tương ứng; vấn đề ở đâu, trạng thái ở đâu hiện luôn; hoạt ảnh rõ")**: Trạng thái = ô lọc (thêm **Có vấn đề**) ⇒ **5 chặng** `STG` (Nhận đơn · Chốt với NPP · Chuẩn bị hàng · Chờ giao · Đã giao, mỗi ô có cảnh 3D chạy, số đơn, số quá hạn; bấm ⇒ `UI.stg`)
   ⇒ các bước của chặng đó (bấm ⇒ `UI.sk`) ⇒ tiêu đề danh sách `#slh` "Chặng · bước · n đơn" + Bỏ lọc, tự cuộn tới danh sách (`stJump`). Mỗi dòng có hàng **vấn đề** `probs()` (sự cố, quá hạn bước, quá ngày giao, đóng thùng chưa đủ tiền, thiếu tiền, chưa phân việc, thiếu hàng, NPP chưa chốt > 2 giờ, chờ thông quan).
   `FX.flow` (băng "Dòng chảy đơn hàng") đã xoá khỏi motion.js — không dùng lại cụm từ này.
+- **v2.9 (09/12/2026, người dùng: "Thống kê, Hồ sơ, Đơn hàng đơn điệu; không dùng chữ kiểu điểm P2-01; chữ bị xuống dòng xấu")**: `vThongKe` = chọn kỳ (`data-tkp` today · 7 · m · fy) ⇒ 4 ô số (`tkTile`)
+  ⇒ **Đúng hạn** (4 thẻ: xác nhận ngày giao 30 phút · phản hồi NPP 3 giờ · giao hàng đúng / sớm · HĐ VAT trong ngày giao; điện thoại: số % trên, tên dưới) ⇒ giao hàng theo tháng (thanh sớm / đúng / trễ + %)
+  ⇒ việc kho theo người (định mức · thực tế · nhanh / chậm) ⇒ đơn đã giao gần đây. `vHoSo` = thẻ từng đơn, chip chứng từ từng bước (có · thiếu · chờ), ảnh kho, tìm `#hsQ`, lọc thiếu chứng từ `data-hf="miss"`.
+  `vDon` = ô số (cần tôi xử lý · đang xử lý · đã giao · tất cả) + tìm `#donQ` + dòng `sRow` (cùng kiểu Trạng thái). KHÔNG hiện mã KPI (P2-0x) ở bất kỳ chữ nào trên giao diện.
+  Lớp bọc Thống kê là `.tkv` (`.tk` đã dùng cho dòng thời gian). Nhãn ngắn (`.tag`, `.chip`, `.sstep`) không xuống dòng; ô vấn đề `.pb` được xuống dòng (chữ sự cố dài).
