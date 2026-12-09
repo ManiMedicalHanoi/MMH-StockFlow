@@ -57,3 +57,32 @@ App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiể
   - Đổi motion.* ⇒ tăng `?v=` ở index.html. Cảnh / lời hướng dẫn mới ⇒ thêm vào `SC` + `G` (+ `PHASES` nếu hiện ở thư viện).
   - Lời trên giao diện (người dùng 09/12/2026): ngắn, dùng đúng tên bước như app (Tiếp nhận PO, Kiểm tồn kho, Xác nhận ngày giao, Gửi xác nhận + PI cho NPP, NPP chốt đơn, Lấy hàng, Dán tem, đóng gói, Kiểm, đóng thùng, Xác nhận thanh toán, Thủ tục hải quan, Giao hàng, Xuất HĐ VAT);
     KHÔNG ghi "theo SOP / MMHSOP_002", mã KPI hay câu giải thích dài trên màn hình. Mỗi nhịp ≤ ~6 chữ, mục "Lưu ý" 1 câu.
+
+- **v2.7 (09/12/2026, người dùng: "nhân viên không cần hướng dẫn cách làm; quản lý cần thấy mọi đơn đang ở bước nào, còn bao lâu tới hạn; không dùng chữ kiểu dòng chảy đơn hàng")**:
+  - BỎ: khung hoạt ảnh + "Xem cách làm" trong "Việc của bạn" và thẻ việc kho, nút "Cách làm" (thư viện), băng "Dòng chảy đơn hàng", hình nhỏ trên thẻ Cần làm. `motion.js` vẫn giữ cảnh, màn mở đầu, chuông, hiệu ứng hoàn thành.
+  - Mục `tong` = **Trạng thái** (GĐ / HOD: mục đầu tiên). `vTong` = danh sách: ô lọc (Đang xử lý · Quá hạn · Đến hạn ≤ 1 giờ · Giao hôm nay · Sự cố · Tất cả), "Số đơn theo bước" (12 bước, bấm để lọc `UI.sk`),
+    mỗi đơn 1 dòng `sRow`: đơn · thanh 12 bước `trk` (xong / đang ở bước này / chờ song song / chưa tới) · cảnh 3D CHỈ của bước hiện tại (`FX.scene`, chưa phân việc ⇒ cảnh phân việc) + người làm + **hạn của bước** `dueTag`.
+    Xếp: quá hạn ⇒ sắp hạn ⇒ ngày giao. "Theo chặng" = bảng cũ (`vBoard`, `UI.tv`), "Lịch sử" như cũ.
+  - **Hạn của bước** `stepDue` (dùng chung danh sách, thẻ Cần làm, chuông): PO / Tồn / PI = nhận PO + 180 phút làm việc · Ngày giao = lúc xin + 30 phút làm việc (`workAdd` cộng phút làm việc, cùng khung giờ `workMins`)
+    · Lấy / Dán tem / Kiểm = 13:30 ngày giao · Thanh toán / Hải quan / Giao = 17:00 ngày giao · HĐ VAT = 17:00 ngày đã giao · NPP chốt = không hạn (ghi "Chờ NPP · bao lâu"). Số "Còn …" tự chạy 15 giây / lần (`[data-dat]`).
+    Nhắc: còn 30 phút ⇒ chuông nhẹ + thẻ (1 lần); quá hạn ⇒ `FX.Alarm` kiểu cảnh báo (GĐ / HOD không reo). Thanh chuông nằm dưới thanh trên cùng (không che nút).
+- **v2.8 (10/12/2026, người dùng: "bấm từng nút phải ra danh sách tương ứng; vấn đề ở đâu, trạng thái ở đâu hiện luôn; hoạt ảnh rõ")**: Trạng thái = ô lọc (thêm **Có vấn đề**) ⇒ **5 chặng** `STG` (Nhận đơn · Chốt với NPP · Chuẩn bị hàng · Chờ giao · Đã giao, mỗi ô có cảnh 3D chạy, số đơn, số quá hạn; bấm ⇒ `UI.stg`)
+  ⇒ các bước của chặng đó (bấm ⇒ `UI.sk`) ⇒ tiêu đề danh sách `#slh` "Chặng · bước · n đơn" + Bỏ lọc, tự cuộn tới danh sách (`stJump`). Mỗi dòng có hàng **vấn đề** `probs()` (sự cố, quá hạn bước, quá ngày giao, đóng thùng chưa đủ tiền, thiếu tiền, chưa phân việc, thiếu hàng, NPP chưa chốt > 2 giờ, chờ thông quan).
+  `FX.flow` (băng "Dòng chảy đơn hàng") đã xoá khỏi motion.js — không dùng lại cụm từ này.
+- **v2.9 (09/12/2026, người dùng: "Thống kê, Hồ sơ, Đơn hàng đơn điệu; không dùng chữ kiểu điểm P2-01; chữ bị xuống dòng xấu")**: `vThongKe` = chọn kỳ (`data-tkp` today · 7 · m · fy) ⇒ 4 ô số (`tkTile`)
+  ⇒ **Đúng hạn** (4 thẻ: xác nhận ngày giao 30 phút · phản hồi NPP 3 giờ · giao hàng đúng / sớm · HĐ VAT trong ngày giao; điện thoại: số % trên, tên dưới) ⇒ giao hàng theo tháng (thanh sớm / đúng / trễ + %)
+  ⇒ việc kho theo người (định mức · thực tế · nhanh / chậm) ⇒ đơn đã giao gần đây. `vHoSo` = thẻ từng đơn, chip chứng từ từng bước (có · thiếu · chờ), ảnh kho, tìm `#hsQ`, lọc thiếu chứng từ `data-hf="miss"`.
+  `vDon` = ô số (cần tôi xử lý · đang xử lý · đã giao · tất cả) + tìm `#donQ` + dòng `sRow` (cùng kiểu Trạng thái). KHÔNG hiện mã KPI (P2-0x) ở bất kỳ chữ nào trên giao diện.
+  Lớp bọc Thống kê là `.tkv` (`.tk` đã dùng cho dòng thời gian). Nhãn ngắn (`.tag`, `.chip`, `.sstep`) không xuống dòng; ô vấn đề `.pb` được xuống dòng (chữ sự cố dài).
+- **v3.0 (09/12/2026, người dùng gửi skill mmh-email: "quản lý soạn email yêu cầu hoàn thành / kiểm tra trong bao lâu, tiếng Anh formal, có ảnh chụp giải trình")**: hành trình đơn ▸ nút **Email yêu cầu** `[data-mailo]`
+  (chỉ `emCan()`: admin · gd · hod · ql; không có ở mã đăng nhập kho) ⇒ `mailView` (`UI.mail`): loại yêu cầu Hoàn thành · Kiểm tra · Giải trình (cập nhật + nêu lý do chậm), bước (bước đang chờ + song song), gửi tới (người đang làm bước / người phụ trách vai trò),
+  CC, lời chào ("Dear <tên không dấu> san,"), hạn (hạn của bước · 30 / 60 / 120 phút làm việc · 17:00 hôm nay · 12:00 ngày làm việc kế · tự chọn), ghi thêm, người gửi + chức danh (nhớ `sf_mail_sig`).
+  Thư theo khung skill mmh-email (`emBuild`: Aptos 11 pt, 700 px, mục CHỮ HOA đánh số, bảng viền #BFBFBF, ≤ 2 chỗ in đậm): câu mở = việc cần + hạn + bối cảnh trễ · 1 Order status (ô số + ảnh) · bảng thông tin · Open issues · Requested action (Action · Owner · Due) · Documents on file (link Drive) · Best regards.
+  Ảnh `emSnap` = canvas 640 px × 2 vẽ lại thẻ đơn (thanh bước, khoanh đỏ bước đang chờ + ô hạn, vấn đề). Tên bước / vấn đề tiếng Anh: `EM_STEP`, `EM_ISS`, `emIssues` (bước / vấn đề mới ⇒ thêm bản tiếng Anh).
+  Không tự gửi: **Tải .eml** (`emEml`, MIME tự dựng, ảnh `cid:status@mmh`, X-Unsent ⇒ Outlook mở thành thư nháp) · **Chép thư** (ClipboardItem text/html, ảnh data URI) · **Mở Gmail** (chép + mở thư mới có tiêu đề).
+  App không giữ email nhân sự ⇒ To / CC chỉ có tên, người gửi tự điền địa chỉ.
+- **v3.1 (09/12/2026, người dùng: "Thống kê cần hoạt ảnh thay vì box đơn điệu; ô trạng thái cần biểu tượng; chọn thời gian gọn, mặc định tuần này; không dùng chữ chặng")**: `FX.badge(k)` (motion.js, lớp `.fxb` trong motion.css) = biểu tượng động 3D cùng chất liệu cảnh,
+  lặp liên tục: neworder (giấy PO rơi vào khay) · proc (bánh răng xoay) · deliv (xe tải chạy) · wh (thùng trên băng chuyền) · late (đồng hồ rung) · soon (đồng hồ cát) · issue (tam giác cảnh báo) · today (lịch + xe) · all (chồng thùng)
+  · ngay · pi · vat · docs · miss · person · money. Gắn ở ô số Thống kê (`tkTile(..., bk)`), thẻ Đúng hạn, ô lọc Trạng thái + Đơn hàng (`tile(..., bk)`, lớp `.hb`), Hồ sơ. Ô số mới ⇒ chọn 1 badge (thêm mới vào `BD` nếu chưa có).
+  Thống kê: bộ chọn thời gian 1 nút `.tkpb` (mặc định **Tuần này**, thứ Hai → Chủ nhật) ⇒ khung `.tkpm`: Tuần này · Tuần trước · Tháng này · Tháng trước · Năm tài chính này + chọn tháng · chọn năm tài chính · từ ngày đến ngày
+  (`UI.tkp` = w | lw | m | lm | fy | mon:yyyy-mm | fyy:yyyy | rng:a|b; `tkRange` trả from · to). Nút xem bảng của Trạng thái đổi "Theo chặng" ⇒ **"Theo trạng thái"**; không dùng chữ "chặng" trên giao diện.

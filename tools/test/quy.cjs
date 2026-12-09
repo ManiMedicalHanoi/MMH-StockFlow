@@ -124,9 +124,9 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ĐẠT ' : 'LỖI ') + m)
   ok((await q.textContent('#main')).includes('Minh gửi giờ làm') || (await q.textContent('#main')).includes('Minh báo nghỉ'), 'Cần làm của Đàm Hà có giờ làm Minh chờ xác nhận');
   await tab(q, 'quy'); await q.click('[data-hokall]'); await q.waitForTimeout(500);
   ok(staff('Minh').avail[DAY].st === 'ok' && staff('Minh').avail[ND].st === 'ok', 'Xác nhận tất cả');
-  await tab(q, 'thongke'); await q.click('[data-tkp="all"]'); await q.waitForTimeout(300);
+  await tab(q, 'thongke'); await q.click('[data-tkpo]'); await q.click('[data-tkp="fy"]'); await q.waitForTimeout(300);
   t = await q.textContent('#main');
-  ok(t.includes('Việc kho đã hoàn thành') && t.includes('Định mức') && t.includes('Sự cố'), 'Thống kê ▸ Việc kho đã hoàn thành (định mức, thực tế, sự cố)');
+  ok(t.includes('Việc kho') && t.includes('Định mức') && /sự cố/i.test(t), 'Thống kê ▸ Việc kho đã hoàn thành (định mức, thực tế, sự cố)');
   await full(q, 'q10_thongke');
   ok(!errs.length, 'không lỗi trang ' + errs.join(' | '));
   await b.close();
