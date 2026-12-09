@@ -81,3 +81,8 @@ App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiể
   Ảnh `emSnap` = canvas 640 px × 2 vẽ lại thẻ đơn (thanh bước, khoanh đỏ bước đang chờ + ô hạn, vấn đề). Tên bước / vấn đề tiếng Anh: `EM_STEP`, `EM_ISS`, `emIssues` (bước / vấn đề mới ⇒ thêm bản tiếng Anh).
   Không tự gửi: **Tải .eml** (`emEml`, MIME tự dựng, ảnh `cid:status@mmh`, X-Unsent ⇒ Outlook mở thành thư nháp) · **Chép thư** (ClipboardItem text/html, ảnh data URI) · **Mở Gmail** (chép + mở thư mới có tiêu đề).
   App không giữ email nhân sự ⇒ To / CC chỉ có tên, người gửi tự điền địa chỉ.
+- **v3.1 (09/12/2026, người dùng: "Thống kê cần hoạt ảnh thay vì box đơn điệu; ô trạng thái cần biểu tượng; chọn thời gian gọn, mặc định tuần này; không dùng chữ chặng")**: `FX.badge(k)` (motion.js, lớp `.fxb` trong motion.css) = biểu tượng động 3D cùng chất liệu cảnh,
+  lặp liên tục: neworder (giấy PO rơi vào khay) · proc (bánh răng xoay) · deliv (xe tải chạy) · wh (thùng trên băng chuyền) · late (đồng hồ rung) · soon (đồng hồ cát) · issue (tam giác cảnh báo) · today (lịch + xe) · all (chồng thùng)
+  · ngay · pi · vat · docs · miss · person · money. Gắn ở ô số Thống kê (`tkTile(..., bk)`), thẻ Đúng hạn, ô lọc Trạng thái + Đơn hàng (`tile(..., bk)`, lớp `.hb`), Hồ sơ. Ô số mới ⇒ chọn 1 badge (thêm mới vào `BD` nếu chưa có).
+  Thống kê: bộ chọn thời gian 1 nút `.tkpb` (mặc định **Tuần này**, thứ Hai → Chủ nhật) ⇒ khung `.tkpm`: Tuần này · Tuần trước · Tháng này · Tháng trước · Năm tài chính này + chọn tháng · chọn năm tài chính · từ ngày đến ngày
+  (`UI.tkp` = w | lw | m | lm | fy | mon:yyyy-mm | fyy:yyyy | rng:a|b; `tkRange` trả from · to). Nút xem bảng của Trạng thái đổi "Theo chặng" ⇒ **"Theo trạng thái"**; không dùng chữ "chặng" trên giao diện.

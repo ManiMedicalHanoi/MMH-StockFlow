@@ -372,6 +372,35 @@ function intro(force){
   document.body.appendChild(el);setTimeout(()=>{if(el.isConnected)el.remove()},4600);
 }
 
-window.FX={scene,art,glyph,player,gallery,done,ping,intro,Alarm,SND,G,has:k=>!!SC[k],clock3:r=>'<svg viewBox="-30 -32 60 66" aria-hidden="true">'+clock3(r||20)+'</svg>'};
+
+/* ===== v3.1 · biểu tượng động cho ô số (Thống kê, Trạng thái, Đơn hàng, Hồ sơ): cùng chất liệu 3D, chuyển động lặp liên tục ===== */
+function gear(r,n,fill){let d="";const t=n*2;for(let i=0;i<t;i++){const a0=i/t*Math.PI*2,a1=(i+1)/t*Math.PI*2,R=i%2?r*.78:r;d+=(i?"L":"M")+(R*Math.cos(a0)).toFixed(2)+" "+(R*Math.sin(a0)).toFixed(2)+"L"+(R*Math.cos(a1)).toFixed(2)+" "+(R*Math.sin(a1)).toFixed(2)}
+  return '<path d="'+d+'Z" fill="'+fill+'" stroke="'+C.ink2+'" stroke-width=".8" stroke-linejoin="round"/><circle r="'+(r*.42)+'" fill="'+u("fxPW")+'" stroke="'+C.ink2+'" stroke-width=".8"/><circle r="'+(r*.16)+'" fill="'+C.ink+'"/>'}
+function cal(w,h,day,col){return sh(w/2,h+3,w*.55,4)+'<rect x="2" y="3" width="'+w+'" height="'+h+'" rx="6" fill="#10212E" opacity=".14"/><rect width="'+w+'" height="'+h+'" rx="6" fill="'+u("fxPW")+'" stroke="#8DA2B4"/><path d="M0 6a6 6 0 016-6h'+(w-12)+'a6 6 0 016 6v8H0z" fill="'+(col||u("fxRD"))+'"/>'+
+  '<rect x="'+(w*.25-2)+'" y="-4" width="4" height="9" rx="2" fill="'+C.ink2+'"/><rect x="'+(w*.75-2)+'" y="-4" width="4" height="9" rx="2" fill="'+C.ink2+'"/><text x="'+(w/2)+'" y="'+(h*.78)+'" font-size="'+(h*.48)+'" font-weight="800" text-anchor="middle" fill="'+C.ink+'">'+esc(day)+'</text>'}
+const BT={ok:"#E3F3EA",bad:"#FBE5E1",warn:"#FDF0D5",ink:"#E6EEF5",amb:"#FBEFD6"};
+const BG=t=>'<ellipse cx="60" cy="50" rx="52" ry="42" fill="'+BT[t]+'"/><ellipse cx="44" cy="30" rx="22" ry="12" fill="#fff" opacity=".45"/>';
+const PLUS='<circle r="10" fill="'+u("fxOK")+'"/><path d="M-4.5 0h9M0 -4.5v9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>';
+const BD={
+ neworder:()=>BG("ink")+T(28,62,box3(58,14,12,u("fxST"),"#9DBAD2",u("fxSTS")))+T(38,44,paper(36,24,1,""))+T(40,16,A("b-drop",paper(34,44,2,"PO",C.bad)))+T(28,62,'<rect width="58" height="14" fill="'+u("fxST")+'" opacity=".96"/><path d="M0 .5h58" stroke="#fff" stroke-opacity=".5"/>')+T(96,20,A("b-pop",PLUS)),
+ proc:()=>BG("ink")+T(14,52,carton(38,26,10,0))+T(80,40,A("b-spin",gear(19,8,u("fxST"))))+T(98,66,A("b-spinr",gear(11,6,u("fxAM"))))+T(36,26,A("b-dots",'<circle cx="0" r="3" fill="'+C.ink+'"/><circle cx="9" r="3" fill="'+C.ink+'"/><circle cx="18" r="3" fill="'+C.ink+'"/>')),
+ deliv:()=>BG("ok")+'<g class="b-road"><path d="M-10 74H130" stroke="#B8C6D2" stroke-width="3" stroke-dasharray="10 8"/></g>'+T(10,33,A("b-bob",truck()),"scale(.66)")+T(100,18,A("b-pop",check(11))),
+ wh:()=>BG("ok")+T(8,72,'<rect width="104" height="8" rx="4" fill="'+u("fxINK")+'"/>'+[10,30,50,70,90].map(x=>T(x,4,'<g class="spin"><circle r="3.2" fill="'+u("fxRO")+'"/><path d="M-3 0h6" stroke="#5B6B78" stroke-width="1"/></g>')).join(""))+T(34,44,A("b-belt",carton(40,28,10,0)))+T(98,22,A("b-pop",check(11))),
+ late:()=>BG("bad")+T(60,50,A("b-ring",'<circle r="30" fill="none" stroke="#E96A52" stroke-width="3"/>'))+T(60,48,A("b-shake",clock3(22))),
+ soon:()=>BG("warn")+T(60,48,A("b-flip",'<path d="M-15 -28H15M-15 28H15" stroke="'+C.ink2+'" stroke-width="4" stroke-linecap="round"/><path d="M-12 -26C-12 -8 -2 -4 -2 0S-12 8 -12 26H12C12 8 2 4 2 0S12 -8 12 -26Z" fill="'+u("fxGL")+'" stroke="'+C.ink+'" stroke-width="1.6"/><path class="b-sandt" d="M-9 -22H9C9 -12 2 -6 0 -2C-2 -6 -9 -12 -9 -22Z" fill="'+u("fxAM")+'"/><path class="b-sandb" d="M-10 24H10C10 18 4 12 0 11C-4 12 -10 18 -10 24Z" fill="'+u("fxAM")+'"/><rect class="b-sandf" x="-.9" y="-2" width="1.8" height="22" fill="#D9962C"/>')),
+ issue:()=>BG("bad")+T(60,52,A("b-ring",'<circle r="28" fill="none" stroke="#E96A52" stroke-width="3"/>'))+T(60,50,A("b-shake2",sh(0,26,22,4)+'<path d="M0 -26L25 20H-25Z" fill="'+u("fxRD")+'" stroke="#9E2B18" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 -18L18 15H-18Z" fill="#fff" opacity=".2"/><rect x="-2.6" y="-9" width="5.2" height="16" rx="2.6" fill="#fff"/><circle cy="13" r="3" fill="#fff"/>')),
+ today:()=>BG("ink")+T(34,24,A("b-float",cal(52,48,String(new Date().getDate()))))+T(64,62,truck(),"scale(.42)")+T(98,20,A("b-pop",check(10))),
+ all:()=>BG("ink")+T(14,56,carton(36,24,9,0))+T(54,56,carton(36,24,9,0))+T(34,30,A("b-float",carton(36,24,9,0))),
+ ngay:()=>BG("ink")+T(28,26,cal(50,46,String(new Date().getDate()),u("fxBL")))+T(86,62,A("b-pop",clock3(13))),
+ pi:()=>BG("ink")+T(26,40,env(52,34,"PI"))+T(78,30,A("b-fly",plane(),"")),
+ vat:()=>BG("amb")+T(30,14,paper(48,60,3,"VAT",C.ok))+T(76,62,A("b-stamp",'<circle r="15" fill="none" stroke="'+C.bad+'" stroke-width="3"/><circle r="10" fill="none" stroke="'+C.bad+'" stroke-width="1.4"/><path d="M-6 0l4 4 8-8" stroke="'+C.bad+'" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')),
+ docs:()=>BG("amb")+T(36,22,A("b-slide",paper(40,44,3,"",C.ink)))+T(26,40,folder(68,40)),
+ miss:()=>BG("bad")+T(26,40,folder(68,40))+T(40,22,paper(36,30,1,""))+T(92,26,A("b-ring2",'<circle r="12" fill="'+u("fxRD")+'"/><rect x="-1.8" y="-7" width="3.6" height="9" rx="1.8" fill="#fff"/><circle cy="5.4" r="2" fill="#fff"/>')),
+ person:()=>BG("ok")+T(46,44,avatar(C.okd,""))+T(84,52,A("b-float",carton(26,18,7,0)))+T(96,22,A("b-pop",check(9))),
+ money:()=>BG("amb")+T(34,64,A("b-coin1",coin(12)))+T(60,60,A("b-coin2",coin(12)))+T(86,64,A("b-coin3",coin(12)))
+};
+function badge(k){const f=BD[k];if(!f)return "";defs();return '<span class="fxb fxb-'+esc(k)+'" aria-hidden="true"><svg viewBox="0 0 120 96" preserveAspectRatio="xMidYMid meet">'+f()+'</svg></span>'}
+
+window.FX={badge,scene,art,glyph,player,gallery,done,ping,intro,Alarm,SND,G,has:k=>!!SC[k],clock3:r=>'<svg viewBox="-30 -32 60 66" aria-hidden="true">'+clock3(r||20)+'</svg>'};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{defs();intro()});else{defs();intro()}
 })();
