@@ -472,16 +472,19 @@ body.wide #main{max-width:none}
 .t.nmap td{vertical-align:top}
 @media (max-width:760px){.t.nmap thead{display:none}.t.nmap tr{display:block;border-top:1px solid var(--rule);padding:8px 0}.t.nmap td{display:block;border:0;padding:2px 10px}.t.nmap td[data-l]::before{content:attr(data-l) ": ";color:var(--sub);font-size:12px}}.nnotes{margin:10px 0 0;padding-left:18px;display:grid;gap:4px}
 </style>
+<link rel="stylesheet" href="motion.css?v=1">
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="ovs"></div>
+<script src="motion.js?v=1"></script>
 <script>
 /* MMH StockFlow v2.0 (07/12/2026) — bản thử, kho riêng MMH-StockFlow. Máy chủ: Training Hub ▸ RH_StockFlow.gs (action sf*). Dữ liệu thử riêng, không đụng file thật. */
 (function(){
 "use strict";
-const VERSION="2.5";
+const VERSION="2.6";
+const FX=window.FX||null;  /* v2.6: lớp hoạt ảnh motion.js (cảnh 3D từng bước, Cách làm, chuông reo) */
 const API="https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
 const VAPID="BI6HyiX5a_bjysyRhpTXX02o0AWqCxtMVGcr3LKhxJUvRStnbGEM_-PYlSwUYMpcnlr8xWxh_MbhZcZ6_5Btnlw";
 const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
@@ -950,6 +953,8 @@ function notify(e){
   UI.notif++;
   const urgent=e.k==="urgent"&&P.role==="nv";
   if(lv>=2)ting(urgent||e.k==="assign",urgent?2:1);
+  else if(FX)FX.SND.msg(true);              /* v2.6: tin mới mức 1 = âm "ding-dong" nhỏ (không chuông dài) */
+  if(FX)setTimeout(()=>FX.ping(0),60);
   if(urgent){UI.urg=e.tid;render();return}
   const t=e.tid&&D.tasks.find(x=>x.id===e.tid);
   toast(e.t,e.b,"",e.k==="assign"&&t&&t.st==="new"&&P.role==="nv"?{t:"Nhận",fn:()=>acceptTask(t.id)}:(e.oid&&P.role!=="nv"?{t:"Mở",fn:()=>openOrder(e.oid)}:null));
@@ -987,13 +992,14 @@ function render(){
    (SAVING?'<span class="savedot" title="Đang lưu"><i></i><span class="hideM">Đang lưu</span></span>':"")+(!LIVE&&BOOTED?'<span class="tag t-bad">Mất kết nối</span>':"")+
    (!STANDALONE?'<button class="ibtn" id="instBtn" title="Cài app lên máy này">'+ico("install",18)+'<span class="hideM">Cài app</span></button>':"")+
    (canSwitch()?'<button class="ibtn" id="tutBtn" aria-label="Hướng dẫn thử" title="Hướng dẫn thử">'+ico("help",19)+'</button>':"")+
-   '<button class="ibtn" id="bellBtn" aria-label="Thông báo" title="Thông báo">'+ico("bell")+(evMine?'<span class="badge">'+evMine+'</span>':"")+'</button>'+
+   (FX?'<button class="ibtn" id="fxBtn" title="Cách làm từng bước (hoạt ảnh hướng dẫn)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M10 8.5l5 2.5-5 2.5z" fill="currentColor"/><path d="M8 21h8"/></svg><span class="hideM">Cách làm</span></button>':"")+'<button class="ibtn" id="bellBtn" aria-label="Thông báo" title="Thông báo">'+ico("bell")+(evMine?'<span class="badge">'+evMine+'</span>':"")+'</button>'+
    '<button class="ibtn" id="roleBtn" title="'+(canSwitch()?"Đổi vai":"Tài khoản")+'">'+'<span class="av sm" style="background:'+r.c+'">'+esc(ini)+'</span><span class="hideM">'+esc(r.n)+' · '+esc(r.t)+'</span>'+(canSwitch()?ico("swap",16):"")+'</button></div>'+
    '<div id="wrap"><nav id="nav">'+tabs.map(k=>'<button data-tab="'+k+'" class="'+(k===cur?"on":"")+'">'+ico(TABN[k][1])+TABN[k][0]+(c[k]?'<span class="badge">'+c[k]+'</span>':"")+'</button>').join("")+
    '<div style="margin-top:auto;padding:10px;font-size:12px;color:var(--sub)">MMH StockFlow v'+VERSION+'<br>Dữ liệu thử</div></nav>'+
    '<main id="main">'+view(cur)+'</main></div>'+
    '<nav id="bnav">'+(tabs.length>5?tabs.slice(0,4):tabs).map(k=>'<button data-tab="'+k+'" class="'+(k===cur?"on":"")+'">'+ico(TABN[k][1],22)+TABN[k][0]+(c[k]?'<span class="badge">'+c[k]+'</span>':"")+'</button>').join("")+(tabs.length>5?'<button id="moreBtn" class="'+(tabs.indexOf(cur)>3?"on":"")+'">'+ico("list",22)+'Thêm</button>':"")+'</nav>';
   document.body.classList.toggle("wide",cur==="tong"||cur==="giao");
+  if(render.tab!==cur+"|"+P.role){render.tab=cur+"|"+P.role;const m=$("#main");if(m){m.classList.add("fx-enter");clearTimeout(render.te);render.te=setTimeout(()=>{const mm=$("#main");if(mm)mm.classList.remove("fx-enter")},700)}}
   wire();renderOv();appBadge();
 }
 function softRender(){
@@ -1150,11 +1156,12 @@ function vCan(){
   let x='<div class="hello"><div><div class="small muted">'+hi+'</div><h1>'+esc(r.n||"bạn")+'</h1><div class="small muted">'+esc(r.t)+' · '+new Date().toLocaleDateString("vi-VN",{weekday:"long",day:"2-digit",month:"2-digit"})+'</div></div>'+
    '<div class="ring" style="--p:'+(L.length?Math.max(6,100-L.filter(i=>i.late).length/L.length*100):100)+'"><b class="num">'+L.length+'</b><span>'+(mgr?"chú ý":"việc")+'</span></div></div>';
   x+=bannerHtml();
+  if(FX&&role!=="view"){const st={};COLS.forEach(c=>st[c[0]]={k:c[0],n:c[1],d:c[2],c:0,late:0});os.forEach(o=>{const I=oInfo(o);if(I.closed)return;const c=st[colOf(o,I)];if(c){c.c++;if(I.late)c.late=1}});x+=FX.flow(COLS.map(c=>st[c[0]]))}
   if(["ql","admin","hod","gd"].includes(role))x+=fcAlert(null,false);
   if(role==="view")return x+'<div class="card pad">Bạn chưa được phân vai trong bản thử. Nhờ Admin (Giang) vào mục <b>Người thử</b> để phân vai. Trong lúc chờ, xem được Tổng quan và Đơn hàng.</div>';
   x+='<div class="seclab">'+(mgr?"Chỗ đang tắc, cần nhắc":"Việc chờ bạn")+' · '+L.length+'</div>';
   if(!L.length)x+='<div class="card empty"><b style="color:var(--ok)">Không có việc nào đang chờ bạn.</b><div class="small" style="margin-top:4px">'+open+' đơn đang xử lý. Khi có việc mới, máy này sẽ báo.</div></div>';
-  else x+='<div class="inbox">'+L.map(i=>'<button class="icard'+(i.late?" late":"")+(i.o?fl(i.o.id):"")+'" '+(i.go?'data-cgo="'+esc(i.go)+'"':'data-cord="'+esc(i.o.id)+'"')+' style="--lc:var('+(LANE[i.lane]||LANE.ql)[1]+')"><div class="ictop"><span class="tem">'+esc(i.o?i.o.code:i.code)+'</span><span class="icnpp">'+esc(i.o?i.o.npp:i.npp)+'</span>'+slaChip(i)+'</div><div class="ictit">'+esc(i.t)+'</div><div class="icwhy">'+esc(i.why||"")+'</div></button>').join("")+'</div>';
+  else x+='<div class="inbox">'+L.map(i=>{const gk=FX&&FX.has(i.k)?i.k:"";return '<button class="icard'+(gk?" fxi":"")+(i.late?" late":"")+(i.o?fl(i.o.id):"")+'" '+(i.go?'data-cgo="'+esc(i.go)+'"':'data-cord="'+esc(i.o.id)+'"')+' style="--lc:var('+(LANE[i.lane]||LANE.ql)[1]+')"><div class="ictop"><span class="tem">'+esc(i.o?i.o.code:i.code)+'</span><span class="icnpp">'+esc(i.o?i.o.npp:i.npp)+'</span>'+slaChip(i)+'</div><div class="ictit">'+esc(i.t)+'</div><div class="icwhy">'+esc(i.why||"")+'</div>'+(gk?FX.glyph(gk):"")+'</button>'}).join("")+'</div>';
   const rec=D.events.filter(e=>forMe(e)&&(e.lv==null||e.lv>=1)).slice(0,5);
   if(rec.length)x+='<div class="seclab">Gần đây</div><div class="card">'+rec.map(e=>'<div class="qrow" '+(e.oid?'data-ord="'+esc(e.oid)+'" style="cursor:pointer"':"")+'><span class="num tiny muted" style="width:44px">'+hhmm(e.at)+'</span><div style="flex:1;min-width:0"><b class="small">'+esc(e.t)+'</b><div class="tiny muted">'+esc(e.b||"")+'</div></div></div>').join("")+'</div>';
   return x;
@@ -1417,45 +1424,45 @@ function openHash(){const tm=/^#t=([^:]+)(:more)?$/.exec(location.hash);if(tm&&s
   const m=/^#o=(.+)$/.exec(location.hash);if(m&&signedIn()){const id=decodeURIComponent(m[1]);if(D.orders.some(o=>o.id===id))openOrder(id)}}
 function actPanels(o,I){
   let h="";
-  const box=(title,inner,sla)=>'<div class="act"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h4>'+esc(title)+'</h4>'+(sla||"")+'</div>'+inner+'</div>';
+  const box=(title,inner,sla,k)=>'<div class="act'+(FX&&k?" fxa":"")+'">'+(FX&&k?FX.art(k):"")+'<div class="fxa-body"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h4>'+esc(title)+'</h4>'+(sla||"")+'</div>'+inner+'</div></div>';
   const slaTag=(left,late)=>'<span class="sla'+(late?" late":left<=10?" warn":"")+'">'+(late?"Quá hạn "+wdur(-left):"Còn "+wdur(left))+'</span>';
   const F=UI.files[o.id]=UI.files[o.id]||{};
   if(I.st.ton.st==="wait"&&can("ton"))h+=box("Kiểm tồn kho","<div class=\"small muted\">Đối chiếu số thùng với tồn kho. Xác nhận xong, hệ thống tự xin Đàm Hà ngày giao (hạn 30 phút làm việc).</div>"+
     '<label class="f" for="tonNote">Ghi chú nếu thiếu hàng</label><input class="in" id="tonNote" placeholder="VD: thiếu 2 hộp trâm 25 mm, NPP đồng ý giao phần có">'+
-    '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn go" data-a="tonOk">'+ico("check",18,"#fff")+'Đủ hàng</button><button class="btn warn" data-a="tonLack">Thiếu hàng, vẫn xin ngày giao</button></div>',slaTag(180-I.piM,I.piLate));
+    '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn go" data-a="tonOk">'+ico("check",18,"#fff")+'Đủ hàng</button><button class="btn warn" data-a="tonLack">Thiếu hàng, vẫn xin ngày giao</button></div>',slaTag(180-I.piM,I.piLate),"ton");
   if(I.st.ngay.st==="wait"&&can("ngay")){const m=I.ngM;
     h+=box("Xác nhận ngày giao",'<div class="small muted">Đàm Việt xin ngày giao '+ago(stp(o,"ngay").req)+' trước (KPI P2-02: ≤ 30 phút làm việc). NPP muốn nhận '+(o.wish?esc(o.wish.slice(8)+"/"+o.wish.slice(5,7)):"—")+'.</div>'+
     '<label class="f" for="ngayIn">Ngày giao kho xác nhận</label><input class="in" id="ngayIn" type="date" value="'+esc(o.wish||dkey(now()+864e5))+'">'+
-    '<button class="btn go" data-a="ngayOk" style="margin-top:10px">'+ico("check",18,"#fff")+'Xác nhận ngày giao</button>',slaTag(30-m,m>30))}
+    '<button class="btn go" data-a="ngayOk" style="margin-top:10px">'+ico("check",18,"#fff")+'Xác nhận ngày giao</button>',slaTag(30-m,m>30),"ngay")}
   if(I.st.pi.st==="wait"&&can("pi")){const ok=F["pi:pi"];
     h+=box("Gửi xác nhận + PI cho NPP",'<div class="small muted">Gửi NPP số lượng cung cấp được, ngày giao '+(o.due?'<b>'+esc(o.due.slice(8)+"/"+o.due.slice(5,7))+'</b>':"")+' và PI. KPI P2-03: phản hồi NPP ≤ 3 giờ làm việc từ lúc nhận PO ('+hhmm(rcvOf(o))+' '+ddmm(rcvOf(o))+').</div>'+
     '<label class="f" for="piAmt">Giá trị đơn theo PI (VND, đã gồm VAT)</label><input class="in num" id="piAmt" inputmode="numeric" placeholder="VD: 35.067.480" value="'+(o.amount?vnd(o.amount):"")+'">'+
     slotHtml(o,"pi","pi",SK.pi.ev[0][1],F["pi:pi"],UI.busy==="pi:pi")+
-    '<button class="btn go" data-a="piOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'Đã gửi xác nhận + PI cho NPP</button>',slaTag(180-I.piM,I.piLate))}
+    '<button class="btn go" data-a="piOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'Đã gửi xác nhận + PI cho NPP</button>',slaTag(180-I.piM,I.piLate),"pi")}
   if(I.st.chot.st==="wait"&&can("chot")){const ok=F["chot:email"];
     h+=box("NPP chốt đơn",'<div class="small muted">Khi NPP trả lời đồng ý, tải ảnh email xác nhận. Đơn chuyển sang "sẵn sàng": Đàm Hà nhận thông báo giao việc đóng gói.</div>'+
     slotHtml(o,"chot","email",SK.chot.ev[0][1],F["chot:email"],UI.busy==="chot:email")+
-    '<button class="btn go" data-a="chotOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'NPP đã chốt · đơn sẵn sàng</button>')}
+    '<button class="btn go" data-a="chotOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'NPP đã chốt · đơn sẵn sàng</button>',"","chot")}
   if((P.role==="ql"||P.role==="admin")&&needAssign(o)){const rem=[0,1,2].map(i=>stageInfo(o,i)).map((si,i)=>si.unasg.reduce((a,u)=>a+(unitsOf(o).find(x=>x.k===u.k)||{m:[0,0,0]}).m[i]*u.f,0));
-    h+=box("Phân việc đóng gói",'<div class="small muted">Còn '+rem.map((m,i)=>m?STAGE_TXT[i].toLowerCase()+" "+dur(m):"").filter(Boolean).join(", ")+' chưa có người làm (theo định mức).</div><button class="btn pri" data-a="toAssign" style="margin-top:8px">'+ico("assign",18,"#fff")+'Mở Phân việc</button>')}
+    h+=box("Phân việc đóng gói",'<div class="small muted">Còn '+rem.map((m,i)=>m?STAGE_TXT[i].toLowerCase()+" "+dur(m):"").filter(Boolean).join(", ")+' chưa có người làm (theo định mức).</div><button class="btn pri" data-a="toAssign" style="margin-top:8px">'+ico("assign",18,"#fff")+'Mở Phân việc</button>',"","assign")}
   if(I.st.tt.st==="wait"&&can("tt")){const ok=F["tt:unc"],paid=paidSum(o),left=o.amount?Math.max(0,o.amount-paid):0;
     h+=box("Xác nhận tiền về",'<div class="small muted">NPP chuyển tiền trước ngày giao. Kho chỉ giao được khi đã đủ tiền.</div>'+
     (o.amount?'<div class="payline"><span>Giá trị PI <b class="num">'+vnd(o.amount)+'</b></span><span>Đã nhận <b class="num">'+vnd(paid)+'</b></span><span>Còn thiếu <b class="num" style="color:'+(left?"var(--bad)":"var(--ok)")+'">'+vnd(left)+'</b></span></div>':'<div class="small" style="color:var(--warn);margin-top:6px">Chưa có giá trị PI: xác nhận là đủ tiền.</div>')+
     (o.amount?'<label class="f" for="ttAmt">Số tiền lần này (VND)</label><input class="in num" id="ttAmt" inputmode="numeric" value="'+vnd(left)+'">':"")+
     slotHtml(o,"tt","unc",SK.tt.ev[0][1],F["tt:unc"],UI.busy==="tt:unc")+
     '<label class="f" for="ttNote">Ghi chú (ngày báo có, ngân hàng)</label><input class="in" id="ttNote" placeholder="VD: báo có 07/12, Vietcombank">'+
-    '<button class="btn go" data-a="ttOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'Ghi nhận tiền về</button>')}
+    '<button class="btn go" data-a="ttOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'Ghi nhận tiền về</button>',"","tt")}
   if(o.export&&I.st.hq.st==="wait"&&can("hq")){const ok=F["hq:tk"];
-    h+=box("Thủ tục hải quan",slotHtml(o,"hq","tk",SK.hq.ev[0][1],F["hq:tk"],UI.busy==="hq:tk")+'<button class="btn go" data-a="hqOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'Xác nhận đã thông quan</button>')}
+    h+=box("Thủ tục hải quan",slotHtml(o,"hq","tk",SK.hq.ev[0][1],F["hq:tk"],UI.busy==="hq:tk")+'<button class="btn go" data-a="hqOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'Xác nhận đã thông quan</button>',"","hq")}
   if(can("giao")&&I.st.giao.st!=="done"&&I.st.kiem.st==="done"){
-    if(I.st.giao.st==="lock")h+=box("Giao hàng",'<div class="small" style="color:var(--warn)">Chưa giao được: '+(I.st.tt.st!=="done"?"đang chờ Kế toán xác nhận đủ tiền. ":"")+(o.export&&I.st.hq.st!=="done"?"đang chờ thủ tục hải quan.":"")+'</div>');
+    if(I.st.giao.st==="lock")h+=box("Giao hàng",'<div class="small" style="color:var(--warn)">Chưa giao được: '+(I.st.tt.st!=="done"?"đang chờ Kế toán xác nhận đủ tiền. ":"")+(o.export&&I.st.hq.st!=="done"?"đang chờ thủ tục hải quan.":"")+'</div>',"","giao");
     else{const ok=F["giao:px"];
     h+=box("Giao hàng",'<div class="small muted">Chụp phiếu xuất kho / biên bản giao hàng có chữ ký nhận. Xác nhận xong, Kế toán nhận việc xuất HĐ VAT trong ngày, hệ thống tính sớm / đúng hạn / trễ (P2-01).</div>'+slotHtml(o,"giao","px",SK.giao.ev[0][1],F["giao:px"],UI.busy==="giao:px")+
-    '<button class="btn go" data-a="giaoOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'Xác nhận đã giao hàng</button>')}}
+    '<button class="btn go" data-a="giaoOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'Xác nhận đã giao hàng</button>',"","giao")}}
   if(I.st.vat.st==="wait"&&can("vat")){const ok=F["vat:vat"];
     h+=box("Xuất HĐ VAT",'<div class="small muted">'+(I.delivered?"Hàng đã giao "+ddmm(stp(o,"giao").at)+": xuất HĐ VAT trong ngày giao.":"Có thể xuất trước, hạn chót là ngày giao.")+'</div>'+
     '<label class="f" for="vatNo">Số hoá đơn</label><input class="in" id="vatNo" placeholder="VD: 0001234">'+slotHtml(o,"vat","vat",SK.vat.ev[0][1],F["vat:vat"],UI.busy==="vat:vat")+
-    '<button class="btn go" data-a="vatOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'Đã xuất HĐ VAT</button>')}
+    '<button class="btn go" data-a="vatOk" style="margin-top:10px" '+(ok?"":"disabled")+'>'+ico("check",18,"#fff")+'Đã xuất HĐ VAT</button>',"","vat")}
   return h;
 }
 UI.files={};
@@ -1477,6 +1484,13 @@ function setStep(o,k,patch){const n=JSON.parse(JSON.stringify(o));n.steps=n.step
 const num=v=>+String(v||"").replace(/[^\d]/g,"")||0;
 function doAct(a){
   if(a==="issSend"){issueSend();return}
+  const o0=FX&&D.orders.find(x=>x.id===UI.ord),b0=o0?oInfo(o0).st:null;
+  doAct0(a);
+  if(!b0)return;const o1=D.orders.find(x=>x.id===o0.id);if(!o1)return;const b1=oInfo(o1).st;
+  const fin=STEPS.find(x=>b1[x.k]&&b0[x.k]&&b1[x.k].st==="done"&&b0[x.k].st!=="done");
+  if(fin){const nx=stepsOf(o1).find(x=>b1[x.k]&&b0[x.k]&&b1[x.k].st==="wait"&&b0[x.k].st!=="wait");FX.done({t:"Xong · "+fin.n,s:nx?'Tiếp theo: <em>'+esc(nx.n)+'</em> · '+esc(whoOf(nx,o1)):"Đã gửi thông báo cho người liên quan"})}
+}
+function doAct0(a){
   const o=D.orders.find(x=>x.id===UI.ord);if(!o)return;const F=UI.files[o.id]||{},who=myName(),t=now();
   if(a==="tonOk"||a==="tonLack"){const note=($("#tonNote")||{}).value||"";if(a==="tonLack"&&!note.trim()){toast("Ghi rõ hàng thiếu","Để Đàm Hà và NPP biết phần nào chưa đủ.");$("#tonNote").focus();return}
     let n=setStep(o,"ton",{done:1,at:t,by:who,ok:a==="tonOk",note});n=setStep(n,"ngay",{req:t});
@@ -1637,15 +1651,15 @@ function vViec(){
   iss.forEach(t=>{const is=t.issue||{};h+='<div class="card pad issc"><div class="row" style="gap:8px">'+ico("alert",20,"#A8331F")+'<b>Sự cố đang chờ xử lý · '+esc(t.code)+'</b></div><div class="small" style="margin-top:4px">'+esc(is.type||"")+(is.note?" · "+esc(is.note):"")+'</div><div class="tiny muted" style="margin-top:4px">'+(is.st==="npp"?"Đàm Việt đang hỏi NPP. ":"Đàm Hà đang xử lý. ")+'Đồng hồ việc này đã dừng; giờ của việc được trả lại để bạn làm việc khác.</div></div>'});
   if(run){const rem=(run.plan-worked(run))*60,x=items.find(y=>y.t.id===run.id)||{};const tk=run.ticks||run.cartons.map(()=>0);const o=D.orders.find(y=>y.id===run.oid);
     h+='<div class="runc"><div class="row" style="justify-content:space-between"><span class="small" style="opacity:.8">Đang làm · bắt đầu '+hhmm(run.start)+'</span><span class="small" style="opacity:.8">dự kiến xong '+(x.b?hhmm(x.b):"")+'</span></div>'+
-    '<div class="row"><span class="tem" style="font-size:18px">'+esc(run.code)+'</span><div><div class="b" style="font-size:18px">'+esc(STAGE_TXT[run.stage])+'</div><div class="small" style="opacity:.8">'+esc(o?o.npp+" · "+unitTxt(o,run):"")+(run.pair?" · cặp với "+esc(run.who===P.staff?run.pair:run.who):"")+'</div></div></div>'+
-    '<div class="row" style="justify-content:space-between;align-items:baseline"><span class="big" id="runClock" style="color:'+(rem<0?"#F6C2B8":"#fff")+'">'+clock(rem)+'</span><span class="small" id="runTxt" style="opacity:.85">'+(rem<0?"quá giờ dự kiến — báo sự cố nếu có vướng mắc":"còn lại · định mức "+dur(run.plan))+'</span></div>'+
+    '<div class="row"><span class="tem" style="font-size:18px">'+esc(run.code)+'</span><div><div class="b" style="font-size:18px">'+esc(STAGE_TXT[run.stage])+'</div><div class="small" style="opacity:.8">'+esc(o?o.npp+" · "+unitTxt(o,run):"")+(run.pair?" · cặp với "+esc(run.who===P.staff?run.pair:run.who):"")+'</div></div></div>'+(FX?'<div class="runart">'+FX.art(STAGE_K[run.stage],{dark:1})+'</div>':"")+
+    '<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><span class="rclk">'+(FX?'<span id="runClockIco" class="'+(rem<0?"over":rem<=300?"near":"")+'" title="Về 0 sẽ reo chuông">'+FX.clock3()+'</span>':"")+'<span class="big" id="runClock" style="color:'+(rem<0?"#F6C2B8":"#fff")+'">'+clock(rem)+'</span></span><span class="small" id="runTxt" style="opacity:.85">'+(rem<0?"quá giờ dự kiến — báo sự cố nếu có vướng mắc":"còn lại · định mức "+dur(run.plan))+'</span></div>'+
     '<div class="bar"><i id="runBar" style="width:'+Math.min(100,worked(run)/run.plan*100)+'%;background:'+(rem<0?"#E0705C":"var(--ok2)")+'"></i></div>'+
     '<div class="row" style="flex-wrap:wrap;gap:8px"><span class="small" style="opacity:.8;width:100%">Thùng đã xong '+tk.filter(Boolean).length+'/'+tk.length+' (chạm để đánh dấu)</span>'+run.cartons.map((c,i)=>'<button class="ctn'+(tk[i]?" on":"")+'" data-tick="'+i+'" aria-label="Đánh dấu thùng '+c+'">'+c+'</button>').join("")+'</div>'+
     '<label class="btn go big" for="finCam" style="cursor:pointer">'+ico("check",26,"#fff")+'Hoàn thành<input type="file" id="finCam" accept="image/*" capture="environment" style="display:none"></label>'+
     '<div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="tiny" style="opacity:.8">'+ico("cam",14,"#fff")+' Bấm Hoàn thành sẽ mở máy ảnh: chụp thùng hàng là xong</span><span class="row" style="gap:6px"><button class="btn sm" data-t="more" style="background:transparent;color:#fff;border-color:#6F8BA0">+15 phút</button><button class="btn sm" data-t="pause" style="background:transparent;color:#fff;border-color:#6F8BA0">Tạm dừng</button><button class="btn sm" data-t="issue" style="background:transparent;color:#F6C2B8;border-color:#6F8BA0">Báo sự cố</button></span></div>'+
     (UI.busy==="fin"?'<div class="small" style="color:#BFE6D3">Đang lưu ảnh vào hồ sơ đơn…</div>':"")+'</div>';
   }else if(next){const t=next.t,late=now()-next.a;
-    h+='<div class="card pad nextc'+(late>0?" late":"")+'"><div class="small muted">Việc tiếp theo · '+hhmm(next.a)+'–'+hhmm(next.b)+'</div><div class="row" style="gap:8px;margin-top:4px"><span class="tem">'+esc(t.code)+'</span><b>'+esc(STAGE_TXT[t.stage])+'</b></div>'+
+    h+='<div class="card pad nextc'+(late>0?" late":"")+'"><div class="small muted">Việc tiếp theo · '+hhmm(next.a)+'–'+hhmm(next.b)+'</div><div class="row" style="gap:8px;margin-top:4px"><span class="tem">'+esc(t.code)+'</span><b>'+esc(STAGE_TXT[t.stage])+'</b></div>'+(FX?'<div class="runart" style="margin-top:10px">'+FX.art(STAGE_K[t.stage])+'</div>':"")+
      '<div class="cd'+(late>0?" late":"")+'"><span id="nextClock" data-at="'+next.a+'" class="num">'+clock(Math.abs(late)/1000)+'</span><span class="small">'+(late>0?"đã quá giờ bắt đầu":"tới giờ bắt đầu")+'</span></div>'+
      '<button class="btn pri big" data-start="'+t.id+'">'+ico("play",22)+(t.st==="pause"?"Tiếp tục":"Bắt đầu")+'</button></div>'}
   else if(!news.length){h+='<div class="card pad"><b style="color:var(--ok)">Đã xong mọi việc được giao</b><div class="small muted" style="margin:4px 0 10px">Còn trống '+dur(Math.max(0,S.free))+' hôm nay.</div><button class="btn pri" data-t="ready">'+(UI.ready?"Đã báo Đàm Hà: sẵn sàng nhận việc":"Báo sẵn sàng nhận việc")+'</button></div>'}
@@ -1685,6 +1699,7 @@ async function finishTask(file){
   D.tasks=old;
   put([{k:"t",obj:n}],evs);tutMark();ting(true);
   toast("Đã ghi nhận · "+t.code+" · "+STAGE_TXT[t.stage],ph.name+" · đã báo Đàm Hà","ok");render();
+  if(FX){FX.Alarm.stop();FX.done({t:"Xong · "+STAGE_TXT[t.stage],s:esc(t.code)+" · làm "+dur(used)+(used<=t.plan?' · <em>trong định mức</em>':"")+"<br>Đã gửi thông báo cho Đàm Hà"})}
 }
 function tAct(a){
   const t=myTasks().find(x=>x.st==="run"),o=t&&D.orders.find(x=>x.id===t.oid);
@@ -2010,11 +2025,14 @@ function localAlarms(){
     const run=myTasks().find(x=>x.st==="run");
     if(run){const left=run.plan-worked(run);
       if(left<=10&&left>0&&once("soon|"+run.id+"|"+run.plan)){ting(true,2);toast("Còn "+Math.max(1,Math.round(left))+" phút theo định mức · "+run.code,"Xong thì bấm Hoàn thành. Cần thêm thời gian thì xin thêm.","",{t:"Xin thêm 15 phút",fn:()=>extendTask(run.id,15)})}
-      if(left<=0&&once("over|"+run.id+"|"+run.plan)){ting(true,3);toast("Đã quá giờ định mức · "+run.code,"Có vướng mắc thì Báo sự cố; cần thêm thời gian thì xin thêm.","",{t:"Xin thêm 15 phút",fn:()=>extendTask(run.id,15)})}
+      if(left<=0&&once("over|"+run.id+"|"+run.plan)&&!FX){ting(true,3);toast("Đã quá giờ định mức · "+run.code,"Có vướng mắc thì Báo sự cố; cần thêm thời gian thì xin thêm.","",{t:"Xin thêm 15 phút",fn:()=>extendTask(run.id,15)})}
     }else{const S=sched(P.staff,dkey()),nx=S.items.find(x=>x.st==="queue"||x.st==="pause"||x.st==="new");
       if(nx&&nx.a-now()<=5*MIN&&nx.a-now()>-60*MIN&&once("start|"+nx.t.id+"|"+nx.a)){ting(true,2);toast(nx.a>now()?"Sắp đến giờ bắt đầu · "+hhmm(nx.a):"Đã đến giờ bắt đầu",nx.t.code+" · "+STAGE_TXT[nx.t.stage],"",{t:"Bắt đầu",fn:()=>{if(nx.t.st==="new")acceptTask(nx.t.id);else startTask(nx.t.id)}})}}
   }else if(P.role&&P.role!=="view"){
     needList(P.role).filter(i=>i.late).forEach(i=>{const k="late|"+i.k+"|"+(i.o?i.o.id:i.code)+"|"+i.t;if(once(k)&&BOOTED&&UI.alInit)ting(false);});
+    /* v2.6: hạn KPI (30 phút ngày giao, 3 giờ PI, sự cố…) vừa về 0 ⇒ chuông cảnh báo, tắt được; mỗi việc báo 1 lần */
+    if(FX&&BOOTED&&!["gd","hod"].includes(P.role)){const x=needList(P.role).find(i=>i.left!=null&&i.left<=0&&i.left>-120&&i.o);
+      if(x)FX.Alarm.start({id:"sla|"+x.k+"|"+x.o.id+"|"+dkey(),kind:"warn",title:"Quá hạn · "+x.t,body:x.o.code+" · "+x.o.npp+" · "+(x.why||""),acts:[{t:"Mở đơn",fn:()=>openOrder(x.o.id)}]})}
     needList(P.role).filter(i=>i.left!=null&&i.left>0&&i.left<=10).forEach(i=>{const k="soon|"+i.k+"|"+(i.o?i.o.id:i.code);if(once(k)&&UI.alInit){ting(true);toast("Sắp hết hạn · "+i.t,(i.o?i.o.code+" · ":"")+"còn "+wdur(i.left),"",i.o?{t:"Mở",fn:()=>openOrder(i.o.id)}:null)}});
     UI.alInit=1;
   }
@@ -2194,6 +2212,7 @@ function wire(){
   $("#roleBtn").onclick=()=>{UI.role=1;renderOv()};
   const mb=$("#moreBtn");if(mb)mb.onclick=()=>{UI.more=1;renderOv()};
   $("#bellBtn").onclick=()=>{UI.bell=1;renderOv()};
+  const fb=$("#fxBtn");if(fb)fb.onclick=()=>FX.gallery(P.role==="nv"?"nv":"",P.role==="nv"?["lay","tem","kiem","issue","hours"]:STEPS.filter(x=>can(x.k)&&x.lane!=="kho").map(x=>x.k).concat(P.role==="ql"?["assign","hours","issue"]:[]));
   const ib=$("#instBtn");if(ib)ib.onclick=()=>{UI.inst=1;renderOv()};
   $$("#main [data-cord]").forEach(b=>b.onclick=()=>{const i=needList(P.role).find(x=>x.o.id===b.dataset.cord);if(i&&i.k==="assign"&&(P.role==="ql"||P.role==="admin")){P.tab="giao";UI.pday=dkey();saveP();render();return}openOrder(b.dataset.cord)});
   const pq=$("#ppQ");if(pq)pq.oninput=()=>{UI.pq=pq.value;const c=pq.selectionStart;render();const n=$("#ppQ");if(n){n.focus();n.setSelectionRange(c,c)}};
@@ -2327,7 +2346,11 @@ if("serviceWorker" in navigator){
 window.addEventListener("hashchange",openHash);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 /* đồng hồ việc đang làm: chỉ cập nhật số, không vẽ lại cả trang */
-setInterval(()=>{const t=P.role==="nv"&&myTasks().find(x=>x.st==="run");const c=$("#runClock");if(t&&c){const rem=(t.plan-worked(t))*60;c.textContent=clock(rem);c.style.color=rem<0?"#F6C2B8":"#fff";const b=$("#runBar");if(b)b.style.width=Math.min(100,worked(t)/t.plan*100)+"%";const tx=$("#runTxt");if(tx&&rem<0)tx.textContent="quá giờ dự kiến — báo sự cố nếu có vướng mắc"}
+setInterval(()=>{const t=P.role==="nv"&&myTasks().find(x=>x.st==="run");const c=$("#runClock");if(t&&c){const rem=(t.plan-worked(t))*60;c.textContent=clock(rem);c.style.color=rem<0?"#F6C2B8":"#fff";const b=$("#runBar");if(b)b.style.width=Math.min(100,worked(t)/t.plan*100)+"%";const tx=$("#runTxt");if(tx&&rem<0)tx.textContent="quá giờ dự kiến — báo sự cố nếu có vướng mắc";
+    const ci=$("#runClockIco");if(ci&&!ci.classList.contains("shake")){ci.classList.toggle("over",rem<0);ci.classList.toggle("near",rem>=0&&rem<=300)}}
+  /* v2.6: đồng hồ việc đang làm về 0 ⇒ chuông reo to + rung tới khi bấm Tắt (mỗi việc / mỗi lần xin thêm giờ reo 1 lần) */
+  if(FX&&t){const rem=(t.plan-worked(t))*60;if(rem<=0&&rem>-3600)FX.Alarm.start({id:"run|"+t.id+"|"+t.plan,title:"Hết giờ định mức · "+t.code,body:STAGE_TXT[t.stage]+" · "+npOf(t)+". Xong thì bấm Hoàn thành; cần thêm thời gian thì xin thêm.",acts:[{t:"+15 phút",fn:()=>extendTask(t.id,15)},{t:"Báo sự cố",fn:()=>{UI.issue={tid:t.id,type:"",note:""};renderOv()}}]})}
+  if(FX&&FX.Alarm.on&&/^run\|/.test(FX.Alarm.on.id)&&!(t&&FX.Alarm.on.id==="run|"+t.id+"|"+t.plan))FX.Alarm.stop();
   const nc=$("#nextClock");if(nc){const d=(now()-(+nc.dataset.at))/1000;nc.textContent=clock(Math.abs(d))}
   if(UI.urg&&P.role==="nv"&&!UI.urgT){UI.urgT=setInterval(()=>{if(!UI.urg){clearInterval(UI.urgT);UI.urgT=null;return}ting(true,1)},2600)}},1000);
 setInterval(localAlarms,20000);setTimeout(localAlarms,4000);

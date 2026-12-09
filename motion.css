@@ -1,0 +1,329 @@
+/* MMH StockFlow · Motion v1.0 (09/12/2026) — hoạt ảnh minh hoạ từng bước MMHSOP_002.
+   Mỗi cảnh = SVG vẽ bằng mã, 1 vòng 8 giây chia 4 nhịp (0–2 · 2–4 · 4–6 · 6–8 giây), cùng 1 đồng hồ chung (--ph)
+   nên vẽ lại màn hình không làm cảnh giật về đầu. Chỉ dùng transform / opacity (mượt trên điện thoại).
+   Không có animation ⇒ cảnh hiện khung cuối (đủ mọi chi tiết). Người dùng bật "giảm chuyển động" ⇒ đứng yên. */
+
+/* ===== khung cảnh ===== */
+.fx{position:relative;--ph:0s;line-height:0}
+.fx svg{display:block;width:100%;height:auto;font-family:inherit;overflow:visible}
+.fx svg *{transform-box:fill-box;transform-origin:center}
+:where(.fx) [class]{animation-duration:8s;animation-iteration-count:infinite;animation-delay:calc(var(--ph) + var(--d,0s));animation-timing-function:cubic-bezier(.3,.7,.3,1);animation-fill-mode:both}
+.fx.still [class],.fx.paused [class]{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.fx [class]{animation:none!important}}
+
+/* nhịp: hiện dần (in) · bật lên (pop) · chỉ trong nhịp (o) · từ đầu tới hết nhịp (u) · nét vẽ (dr) · chạm (tap) */
+.in1{animation-name:fxIn1}.in2{animation-name:fxIn2}.in3{animation-name:fxIn3}.in4{animation-name:fxIn4}
+@keyframes fxIn1{0%{opacity:0;transform:translateY(7px)}5%,96%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes fxIn2{0%,25%{opacity:0;transform:translateY(7px)}30%,96%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes fxIn3{0%,50%{opacity:0;transform:translateY(7px)}55%,96%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes fxIn4{0%,75%{opacity:0;transform:translateY(7px)}80%,96%{opacity:1;transform:none}100%{opacity:0}}
+.pop1{animation-name:fxPop1}.pop2{animation-name:fxPop2}.pop3{animation-name:fxPop3}.pop4{animation-name:fxPop4}
+@keyframes fxPop1{0%{opacity:0;transform:scale(0)}4%{opacity:1;transform:scale(1.18)}7%,96%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes fxPop2{0%,25%{opacity:0;transform:scale(0)}29%{opacity:1;transform:scale(1.18)}32%,96%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes fxPop3{0%,50%{opacity:0;transform:scale(0)}54%{opacity:1;transform:scale(1.18)}57%,96%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes fxPop4{0%,75%{opacity:0;transform:scale(0)}79%{opacity:1;transform:scale(1.18)}82%,96%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.o1{animation-name:fxO1}.o2{animation-name:fxO2}.o3{animation-name:fxO3}.o4{animation-name:fxO4}
+@keyframes fxO1{0%{opacity:0}4%,21%{opacity:1}25%,100%{opacity:0}}
+@keyframes fxO2{0%,25%{opacity:0}29%,46%{opacity:1}50%,100%{opacity:0}}
+@keyframes fxO3{0%,50%{opacity:0}54%,71%{opacity:1}75%,100%{opacity:0}}
+@keyframes fxO4{0%,75%{opacity:0}79%,94%{opacity:1}100%{opacity:0}}
+.u2{animation-name:fxU2}.u3{animation-name:fxU3}
+@keyframes fxU2{0%{opacity:0}4%,46%{opacity:1}50%,100%{opacity:0}}
+@keyframes fxU3{0%{opacity:0}4%,71%{opacity:1}75%,100%{opacity:0}}
+.dr1,.dr2,.dr3,.dr4{stroke-dasharray:1}
+.dr1{animation-name:fxDr1}.dr2{animation-name:fxDr2}.dr3{animation-name:fxDr3}.dr4{animation-name:fxDr4}
+@keyframes fxDr1{0%{stroke-dashoffset:1;opacity:1}18%,96%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes fxDr2{0%,25%{stroke-dashoffset:1;opacity:1}43%,96%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes fxDr3{0%,50%{stroke-dashoffset:1;opacity:1}68%,96%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes fxDr4{0%,75%{stroke-dashoffset:1;opacity:1}90%,94%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.tap1,.tap2,.tap3,.tap4{opacity:0}
+.tap1{animation-name:fxTap1}.tap2{animation-name:fxTap2}.tap3{animation-name:fxTap3}.tap4{animation-name:fxTap4}
+@keyframes fxTap1{0%,6%{opacity:0;transform:scale(.3)}8%{opacity:.95}18%,100%{opacity:0;transform:scale(2.4)}}
+@keyframes fxTap2{0%,31%{opacity:0;transform:scale(.3)}33%{opacity:.95}43%,100%{opacity:0;transform:scale(2.4)}}
+@keyframes fxTap3{0%,56%{opacity:0;transform:scale(.3)}58%{opacity:.95}68%,100%{opacity:0;transform:scale(2.4)}}
+@keyframes fxTap4{0%,81%{opacity:0;transform:scale(.3)}83%{opacity:.95}96%,100%{opacity:0;transform:scale(2.4)}}
+.flash3,.flash4{opacity:0}
+.flash3{animation-name:fxFl3}.flash4{animation-name:fxFl4}
+@keyframes fxFl3{0%,60%{opacity:0}61%{opacity:.95}70%,100%{opacity:0}}
+@keyframes fxFl4{0%,84%{opacity:0}85%{opacity:.95}96%,100%{opacity:0}}
+.spin{animation-name:fxSpin;animation-duration:.7s;animation-timing-function:linear}
+@keyframes fxSpin{to{transform:rotate(360deg)}}
+.bob{animation-name:fxBob;animation-duration:2s;animation-timing-function:ease-in-out}
+@keyframes fxBob{50%{transform:translateY(-3px)}}
+.pulse{animation-name:fxPulse;animation-duration:1s;animation-timing-function:ease-in-out}
+@keyframes fxPulse{50%{transform:scale(1.14)}}
+.ring1{animation-name:fxRing1}
+@keyframes fxRing1{0%,2%{transform:rotate(0)}5%{transform:rotate(16deg)}8%{transform:rotate(-14deg)}11%{transform:rotate(10deg)}14%{transform:rotate(-6deg)}17%,100%{transform:rotate(0)}}
+.ring4{animation-name:fxRing4}
+@keyframes fxRing4{0%,78%{transform:rotate(0)}81%{transform:rotate(16deg)}84%{transform:rotate(-14deg)}87%{transform:rotate(10deg)}90%,100%{transform:rotate(0)}}
+.grow2{transform-origin:left center;animation-name:fxGrow2}
+@keyframes fxGrow2{0%,25%{transform:scaleX(.02)}36%{transform:scaleX(.62)}40%{opacity:1;transform:scaleX(.62)}48%,96%{opacity:1;transform:scaleX(1)}100%{opacity:1;transform:scaleX(1);opacity:0}}
+.grow1{transform-origin:left center;animation-name:fxGrow1}
+@keyframes fxGrow1{0%{opacity:1;transform:scaleX(.02)}20%,96%{opacity:1;transform:scaleX(1)}100%{opacity:1;transform:scaleX(1);opacity:0}}
+.tape3{transform-origin:left center;animation-name:fxTape3}
+@keyframes fxTape3{0%,60%{opacity:1;transform:scaleX(0)}72%,96%{opacity:1;transform:scaleX(1)}100%{opacity:1;transform:scaleX(1);opacity:0}}
+
+/* ===== chuyển động riêng của từng cảnh ===== */
+.fx .grow1,.fx .grow2,.fx .tape3,.fx .ho-edit{transform-origin:left center}
+.fx .kiem-flap,.fx .is-hand{transform-origin:50% 100%}
+.po-env{animation-name:fxPoEnv}
+@keyframes fxPoEnv{0%{opacity:0;transform:translate(200px,-70px) rotate(14deg) scale(.7)}4%{opacity:1}16%{transform:none}20%{transform:scale(1.07)}24%{opacity:1;transform:none}30%,100%{opacity:0;transform:scale(.6)}}
+.po-drop{animation-name:fxPoDrop}
+@keyframes fxPoDrop{0%,75%{opacity:0;transform:translateY(-34px)}79%{opacity:1;transform:translateY(-34px)}87%{opacity:1;transform:translateY(4px)}91%,100%{opacity:0;transform:translateY(8px)}}
+.ton-scan{animation-name:fxTonScan}
+@keyframes fxTonScan{0%,25%{opacity:0;transform:translateX(0)}28%{opacity:1;transform:translateX(0)}47%{opacity:1;transform:translateX(142px)}50%,100%{opacity:0;transform:translateX(142px)}}
+.ng-ring{stroke-dasharray:1;animation-name:fxNgRing}
+@keyframes fxNgRing{0%,50%{stroke-dashoffset:1}66%,96%{opacity:1;stroke-dashoffset:.6}100%{stroke-dashoffset:.6;opacity:0}}
+.ng-plane{animation-name:fxNgPlane}
+@keyframes fxNgPlane{0%,78%{opacity:0;transform:translate(0,0) scale(.6)}81%{opacity:1;transform:translate(0,0) scale(1)}92%{opacity:1;transform:translate(70px,-46px) scale(.9)}96%,100%{opacity:0;transform:translate(84px,-54px) scale(.7)}}
+.pi-doc{animation-name:fxPiDoc}
+@keyframes fxPiDoc{0%{opacity:0;transform:translateY(10px)}5%,24%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(46px) scale(.3)}}
+.pi-env{animation-name:fxPiEnv}
+@keyframes fxPiEnv{0%,27%{opacity:0;transform:scale(.4)}33%{opacity:1;transform:scale(1.08)}36%,50%{opacity:1;transform:none}68%{opacity:1;transform:translate(176px,-58px) scale(.75)}73%,100%{opacity:0;transform:translate(186px,-60px) scale(.4)}}
+.ch-env{animation-name:fxChEnv}
+@keyframes fxChEnv{0%{opacity:0;transform:none}4%{opacity:1;transform:none}20%{opacity:1;transform:translate(130px,-14px) scale(.85)}24%,100%{opacity:0;transform:translate(140px,-16px) scale(.6)}}
+.lay-fly{animation-name:fxLayFly}
+@keyframes fxLayFly{0%{opacity:0;transform:none}3%,50%{opacity:1;transform:none}58%{opacity:1;transform:translate(calc(var(--tx) * .55),calc(var(--ty) * .55 - 26px))}66%,96%{opacity:1;transform:translate(var(--tx),var(--ty))}97%,100%{opacity:0;transform:translate(var(--tx),var(--ty))}}
+.tem-lab{animation-name:fxTemLab}
+@keyframes fxTemLab{0%{opacity:0;transform:translateY(-16px)}5%{opacity:1;transform:translateY(-16px)}20%,25%{opacity:1;transform:none}44%{transform:translate(-127px,-34px) scale(1.05)}48%,96%{opacity:1;transform:translate(-127px,-30px)}100%{opacity:0;transform:translate(-127px,-30px)}}
+.kiem-fall{animation-name:fxKiemFall}
+@keyframes fxKiemFall{0%{opacity:0;transform:translateY(-62px)}4%{opacity:1;transform:translateY(-62px)}18%,96%{opacity:1;transform:translateY(16px)}100%{opacity:0;transform:translateY(16px)}}
+.kiem-flap{transform-origin:50% 100%;animation-name:fxKiemFlap}
+@keyframes fxKiemFlap{0%,52%{transform:none}62%,96%{opacity:1;transform:scaleY(.1)}100%{opacity:1;transform:scaleY(.1);opacity:0}}
+.tt-note{animation-name:fxTtNote}
+@keyframes fxTtNote{0%{opacity:0;transform:translateY(-22px)}8%,96%{opacity:1;transform:none}100%{opacity:0}}
+.tt-coin{animation-name:fxTtCoin}
+@keyframes fxTtCoin{0%,26%{opacity:0;transform:translateY(-34px)}30%{opacity:1;transform:translateY(-34px)}40%{opacity:1;transform:translateY(0)}44%,100%{opacity:0;transform:translateY(4px)}}
+.tt-unc{animation-name:fxTtUnc}
+@keyframes fxTtUnc{0%,50%{opacity:0;transform:none}54%{opacity:1;transform:none}66%,96%{opacity:1;transform:translate(76px,4px) scale(.86)}100%{opacity:0;transform:translate(76px,4px) scale(.86)}}
+.tt-shackle{animation-name:fxTtSh}
+@keyframes fxTtSh{0%,78%{transform:none}84%,96%{transform:translate(7px,-6px) rotate(24deg)}100%{transform:none}}
+.hq-stamp{animation-name:fxHqStamp}
+@keyframes fxHqStamp{0%,50%{transform:none}57%{transform:translate(-82px,76px)}59%{transform:translate(-82px,80px) scaleY(.92)}64%{transform:translate(-82px,76px)}71%,100%{transform:none}}
+.hq-mark{animation-name:fxHqMark}
+@keyframes fxHqMark{0%,58%{opacity:0;transform:scale(1.4)}60%,96%{opacity:1;transform:none}100%{opacity:0}}
+.hq-ship{animation-name:fxHqShip}
+@keyframes fxHqShip{0%,75%{opacity:0;transform:translateX(-30px)}80%{opacity:1;transform:none}96%{opacity:1;transform:translateX(18px)}100%{opacity:0;transform:translateX(22px)}}
+.gi-load{animation-name:fxGiLoad}
+@keyframes fxGiLoad{0%{opacity:0;transform:none}4%,8%{opacity:1;transform:none}20%{opacity:1;transform:translateX(118px)}24%,100%{opacity:0;transform:translateX(124px)}}
+.gi-road{animation-name:fxGiRoad;animation-timing-function:linear}
+@keyframes fxGiRoad{0%,25%{transform:none}50%,100%{transform:translateX(-128px)}}
+.gi-truck{animation-name:fxGiTruck}
+@keyframes fxGiTruck{0%,25%{transform:none}28%,47%{transform:translateY(-1.5px)}30%,45%{transform:translateY(1px)}50%,100%{transform:none}}
+.gi-bld{animation-name:fxGiBld}
+@keyframes fxGiBld{0%,47%{opacity:0;transform:translateX(60px)}56%,96%{opacity:1;transform:none}100%{opacity:0}}
+.vat-up{animation-name:fxVatUp}
+@keyframes fxVatUp{0%,75%{opacity:0;transform:translateY(16px)}80%{opacity:1;transform:translateY(10px)}90%{opacity:1;transform:translateY(-6px)}94%,100%{opacity:0;transform:translateY(-10px)}}
+.is-hand{transform-origin:50% 100%;animation-name:fxIsHand;animation-timing-function:linear}
+@keyframes fxIsHand{0%{transform:rotate(0)}50%,100%{transform:rotate(300deg)}}
+.as-blk{animation-name:fxAsBlk}
+@keyframes fxAsBlk{0%,25%{opacity:0;transform:translateX(190px)}34%,96%{opacity:1;transform:none}100%{opacity:0}}
+.as-move{animation-name:fxAsMove}
+@keyframes fxAsMove{0%,25%{opacity:0;transform:translateX(190px)}34%,52%{opacity:1;transform:none}60%{opacity:1;transform:translate(30px,18px) scale(1.06)}68%,96%{opacity:1;transform:translate(52px,42px)}100%{opacity:0;transform:translate(52px,42px)}}
+.ho-edit{transform-origin:left center;animation-name:fxHoEdit}
+@keyframes fxHoEdit{0%,30%{opacity:1;transform:none}40%,96%{opacity:1;transform:scaleX(.55)}100%{opacity:1;transform:scaleX(.55);opacity:0}}
+
+/* ===== thẻ minh hoạ trong khung "Việc của bạn" ===== */
+.fxa-art{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fxa-art .fx{border-radius:12px;overflow:hidden;box-shadow:0 1px 0 #BCD4E6}
+.fxtick{position:relative;height:36px;line-height:1.25}
+.fxtick span{position:absolute;inset:0;display:flex;gap:7px;align-items:flex-start;font-size:13px;color:var(--txt);opacity:0}
+.fxtick span b{flex-shrink:0;width:20px;height:20px;border-radius:10px;background:var(--ink);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;margin-top:-1px}
+.fxtick span:nth-child(1){animation-name:fxO1}.fxtick span:nth-child(2){animation-name:fxO2}.fxtick span:nth-child(3){animation-name:fxO3}.fxtick span:nth-child(4){animation-name:fxO4}
+.fxtick span{animation-duration:8s;animation-iteration-count:infinite;animation-delay:var(--ph);animation-fill-mode:both}
+.fxtick.still span{animation:none;opacity:0}.fxtick.still span:first-child{opacity:1}
+@media (prefers-reduced-motion:reduce){.fxtick span{animation:none!important;opacity:0}.fxtick span:first-child{opacity:1}}
+.fxprog{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.fxprog i{height:4px;border-radius:2px;background:#D6E2E9;overflow:hidden;position:relative}
+.fxprog i::after{content:"";position:absolute;inset:0;background:var(--ok2);transform-origin:left center;transform:scaleX(0);animation-duration:8s;animation-iteration-count:infinite;animation-delay:var(--ph);animation-timing-function:linear;animation-fill-mode:both}
+.fxprog i:nth-child(1)::after{animation-name:fxP1}.fxprog i:nth-child(2)::after{animation-name:fxP2}.fxprog i:nth-child(3)::after{animation-name:fxP3}.fxprog i:nth-child(4)::after{animation-name:fxP4}
+@keyframes fxP1{0%{transform:scaleX(0)}25%,99.9%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes fxP2{0%,25%{transform:scaleX(0)}50%,99.9%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes fxP3{0%,50%{transform:scaleX(0)}75%,99.9%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes fxP4{0%,75%{transform:scaleX(0)}99.9%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.fxprog i::after{animation:none!important}}
+.fxhow{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:32px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:13px;padding:0 12px 0 8px}
+.fxhow svg{flex-shrink:0}
+.fxhow:hover{background:var(--pale)}
+.act.fxa{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.act.fxa .fxa-body{min-width:0}
+.fxdark .fxtick span{color:#fff}.fxdark .fxtick span b{background:#fff;color:var(--ink)}
+.fxdark .fxprog i{background:#ffffff33}
+.fxdark .fxhow{background:transparent;color:#fff;border-color:#6F8BA0}
+.runart .fxa-art{display:grid;grid-template-columns:210px minmax(0,1fr);gap:14px;align-items:center}
+@media (max-width:760px){
+  .act.fxa{grid-template-columns:1fr;gap:10px}
+  .act.fxa .fxa-art,.runart .fxa-art{display:grid;grid-template-columns:44% minmax(0,1fr);gap:10px;align-items:center}
+  .fxa-art .fxside{display:flex;flex-direction:column;gap:6px}
+  .fxtick{height:52px}
+}
+.fxside{display:flex;flex-direction:column;gap:6px;min-width:0}
+
+/* hình nhỏ trên thẻ việc (Cần làm) */
+.icard.fxi{padding-right:132px}
+.icard .fxgl{position:absolute;right:12px;top:50%;width:112px;transform:translateY(-50%);border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px #BCD4E6}
+.icard .ictop .sla{margin-right:0}
+@media (max-width:760px){.icard.fxi{padding-right:96px}.icard .fxgl{width:76px;right:10px;top:auto;bottom:10px;transform:none}}
+
+/* ===== băng chuyền đơn hàng (Cần làm) ===== */
+.fxflow{max-width:880px;background:#fff;border:1px solid var(--rule);border-radius:var(--r2);padding:12px 14px 10px;margin:0 0 12px;overflow:hidden}
+.fxflow .fh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fxflow .fh b{color:var(--ink)}
+.fxsts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;position:relative}
+.fxst{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;color:var(--sub);font-size:12px;text-align:center;line-height:1.2;min-width:0}
+.fxst .ic{width:44px;height:44px;border-radius:14px;background:var(--pale);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink);position:relative;transition:transform .2s}
+.fxst:hover .ic{transform:translateY(-2px)}
+.fxst .n{position:absolute;top:-8px;right:-10px;min-width:22px;height:22px;border-radius:11px;background:var(--ink);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-variant-numeric:tabular-nums}
+.fxst.z .n{background:#B7C4CF}
+.fxst.late .n{background:var(--bad)}
+.fxst.late .ic{border-color:#E7B3A8;background:#FFF4F1}
+.fxst b{color:var(--txt);font-size:12.5px}
+.fxbelt{position:relative;height:22px;margin:8px 2px 0;border-radius:11px;background:#2C4A5E;overflow:hidden}
+.fxbelt::before{content:"";position:absolute;inset:7px 0;background:repeating-linear-gradient(90deg,#ffffff30 0 10px,transparent 10px 22px);animation:fxBelt 1.2s linear infinite}
+@keyframes fxBelt{to{transform:translateX(22px)}}
+.fxbelt i{position:absolute;top:3px;width:18px;height:15px;border-radius:2px;background:#D8B47E;box-shadow:inset 0 0 0 1.5px #B68C52;left:-24px;animation:fxCarton 9s linear infinite}
+.fxbelt i::after{content:"";position:absolute;left:7px;top:0;bottom:0;width:4px;background:#E9D3A6}
+.fxbelt i:nth-child(2){animation-delay:-3s}.fxbelt i:nth-child(3){animation-delay:-6s}
+@keyframes fxCarton{to{left:calc(100% + 24px)}}
+@media (prefers-reduced-motion:reduce){.fxbelt::before,.fxbelt i{animation:none!important}.fxbelt i{left:20%}.fxbelt i:nth-child(2){left:50%}.fxbelt i:nth-child(3){left:80%}}
+@media (max-width:520px){.fxst{font-size:11px}.fxst b{font-size:11px}.fxst .ic{width:38px;height:38px;border-radius:12px}.fxst .ic svg{width:20px;height:20px}}
+
+/* ===== nút "Cách làm" trên thanh trên ===== */
+#fxBtn{font-weight:700}
+
+/* ===== trình phát hướng dẫn + thư viện ===== */
+#fxov{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:#0E1D28B8;padding:16px;animation:fxOvIn .22s ease-out}
+@keyframes fxOvIn{from{opacity:0}}
+.fxpl{background:#fff;border-radius:20px;width:min(1040px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);box-shadow:0 30px 80px #0007;animation:fxPlIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes fxPlIn{from{transform:translateY(24px) scale(.98);opacity:.4}}
+.fxpl .stage{background:linear-gradient(160deg,#F4F8FB,#E6EEF4);padding:22px;display:flex;flex-direction:column;gap:12px;justify-content:center} /* design-lint: ok — nền sân khấu của cảnh */
+.fxpl .stage .fx{border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #2C4A5E26}
+.fxpl .side{padding:20px 22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.fxpl .lanec{display:inline-flex;align-items:center;gap:6px;height:26px;border-radius:13px;padding:0 10px;font-size:12.5px;font-weight:700;color:#fff;align-self:flex-start}
+.fxpl h3{margin:0;color:var(--ink);font-size:21px;line-height:1.2}
+.fxpl .no{font-size:12.5px;color:var(--sub)}
+.fxbeats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fxbeats li button{width:100%;display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--rule);background:#fff;border-radius:12px;padding:9px 10px;color:var(--txt);font-size:14px;line-height:1.35}
+.fxbeats li button b{flex-shrink:0;width:24px;height:24px;border-radius:12px;background:var(--pale);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px}
+.fxbeats li button{animation-duration:8s;animation-iteration-count:infinite;animation-delay:var(--ph);animation-fill-mode:both}
+.fxbeats li:nth-child(1) button{animation-name:fxB1}.fxbeats li:nth-child(2) button{animation-name:fxB2}.fxbeats li:nth-child(3) button{animation-name:fxB3}.fxbeats li:nth-child(4) button{animation-name:fxB4}
+@keyframes fxB1{0%,24.6%{border-color:#5A84A6;background:#EEF4F9;box-shadow:inset 4px 0 0 0 #2E9E6B}25%,100%{border-color:#E0E3E6;background:#fff;box-shadow:inset 0 0 0 0 #2E9E6B00}}
+@keyframes fxB2{0%,24.6%{border-color:#E0E3E6;background:#fff;box-shadow:inset 0 0 0 0 #2E9E6B00}25%,49.6%{border-color:#5A84A6;background:#EEF4F9;box-shadow:inset 4px 0 0 0 #2E9E6B}50%,100%{border-color:#E0E3E6;background:#fff;box-shadow:inset 0 0 0 0 #2E9E6B00}}
+@keyframes fxB3{0%,49.6%{border-color:#E0E3E6;background:#fff;box-shadow:inset 0 0 0 0 #2E9E6B00}50%,74.6%{border-color:#5A84A6;background:#EEF4F9;box-shadow:inset 4px 0 0 0 #2E9E6B}75%,100%{border-color:#E0E3E6;background:#fff;box-shadow:inset 0 0 0 0 #2E9E6B00}}
+@keyframes fxB4{0%,74.6%{border-color:#E0E3E6;background:#fff;box-shadow:inset 0 0 0 0 #2E9E6B00}75%,99.6%{border-color:#5A84A6;background:#EEF4F9;box-shadow:inset 4px 0 0 0 #2E9E6B}100%{border-color:#E0E3E6;background:#fff;box-shadow:inset 0 0 0 0 #2E9E6B00}}
+.fxpl.paused .fxbeats li button,.fxpl.paused .fxprog i::after,.fxpl.paused .fx [class]{animation-play-state:paused}
+.fxrule{border-radius:12px;background:var(--cream);padding:10px 12px;font-size:13.5px;color:#4D3A10;line-height:1.4}
+.fxrule b{display:block;font-size:12px;letter-spacing:.02em;margin-bottom:2px}
+.fxctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.fxctl .btn{height:40px}
+.fxx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:20px;border:0;background:#ffffffD9;color:var(--ink);font-size:18px;z-index:2}
+.fxpl{position:relative}
+@media (max-width:760px){
+  #fxov{padding:0;align-items:flex-end}
+  .fxpl{grid-template-columns:1fr;border-radius:20px 20px 0 0;max-height:96vh;animation-name:fxPlUp}
+  .fxpl .stage{padding:14px 12px 10px}
+  .fxpl .side{padding:12px 14px max(16px,env(safe-area-inset-bottom))}
+  .fxpl h3{font-size:18px}
+  .fxbeats li button{padding:7px 9px;font-size:13.5px}
+}
+@keyframes fxPlUp{from{transform:translateY(60px);opacity:.3}}
+
+.fxgal{background:#fff;border-radius:20px;width:min(1080px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px 24px;position:relative;animation:fxPlIn .3s cubic-bezier(.2,.8,.2,1)}
+.fxgal h2{margin:0 0 2px;font-size:21px}
+.fxgal .ph{margin:18px 0 8px;display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink);font-size:14px}
+.fxgal .ph i{flex:1;height:1px;background:var(--rule)}
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.fxtile{border:1px solid var(--rule);background:#fff;border-radius:14px;padding:8px 8px 10px;text-align:left;display:flex;flex-direction:column;gap:7px;color:var(--txt);transition:transform .18s,box-shadow .18s}
+.fxtile:hover,.fxtile:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px #2C4A5E1F}
+.fxtile .fx{border-radius:10px;overflow:hidden}
+.fxtile .tt{display:flex;gap:8px;align-items:flex-start;padding:0 4px}
+.fxtile .tt b{font-size:14px;line-height:1.25}
+.fxtile .tt .sn{flex-shrink:0;width:22px;height:22px;border-radius:11px;background:var(--ink);color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.fxtile .who{font-size:12px;color:var(--sub);padding:0 4px 0 34px;margin-top:-4px}
+.fxtile.mine{border-color:var(--steel);box-shadow:0 0 0 2px #5A84A633}
+.fxtile.mine .who::after{content:" · bước của bạn";color:var(--ok);font-weight:700}
+@media (max-width:760px){#fxov .fxgal{border-radius:20px 20px 0 0;max-height:94vh;padding:16px 12px 24px}.fxgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fxtile .tt b{font-size:13px}.fxtile .who{padding-left:4px;margin-top:0}}
+
+/* ===== hoàn thành 1 bước ===== */
+#fxdone{position:fixed;left:50%;top:38%;z-index:80;transform:translate(-50%,-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px;animation:fxDoneIn 2.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fxDoneIn{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(.98)}}
+#fxdone .card2{background:#fff;border-radius:22px;padding:18px 24px 16px;box-shadow:0 22px 60px #10212E40;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:240px;max-width:min(360px,88vw);text-align:center}
+#fxdone svg.ck{width:72px;height:72px}
+#fxdone .ckc{stroke-dasharray:1;stroke-dashoffset:1;animation:fxCk .5s .1s ease-out forwards}
+#fxdone .ckp{stroke-dasharray:1;stroke-dashoffset:1;animation:fxCk .35s .45s ease-out forwards}
+@keyframes fxCk{to{stroke-dashoffset:0}}
+#fxdone b{color:var(--ink);font-size:17px}
+#fxdone .nx{font-size:13px;color:var(--sub)}
+#fxdone .nx em{font-style:normal;color:var(--ok);font-weight:700}
+#fxdone .cf{position:absolute;left:50%;top:30px;width:9px;height:9px;border-radius:2px;opacity:0;animation:fxConf 1.1s .15s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes fxConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+
+/* ===== màn mở đầu ===== */
+#fxintro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 30%,#35586E 0%,#1F3442 62%,#152530 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;animation:fxIntroOut .55s 3.9s cubic-bezier(.6,0,.4,1) forwards} /* design-lint: ok — nền màn mở đầu */
+#fxintro.out{animation:fxIntroOut .45s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes fxIntroOut{to{opacity:0;transform:translateY(-3%) scale(1.02);visibility:hidden}}
+#fxintro svg{width:min(980px,100vw);height:auto;max-height:92vh}
+#fxintro .skip{position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom));height:40px;border-radius:20px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;padding:0 16px;font-weight:700}
+#fxintro *{transform-box:fill-box;transform-origin:center}
+#fxintro .i-logo{animation:fxILogo .7s .05s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes fxILogo{from{opacity:0;transform:scale(.4) rotate(-8deg)}}
+#fxintro .i-glow{animation:fxIGlow 2.4s .2s ease-out both}
+@keyframes fxIGlow{0%{opacity:0;transform:scale(.4)}40%{opacity:.55}100%{opacity:0;transform:scale(2.6)}}
+#fxintro .i-belt{transform-origin:left center;animation:fxIBelt .7s .45s cubic-bezier(.4,0,.2,1) both}
+@keyframes fxIBelt{from{transform:scaleX(0)}}
+#fxintro .i-dash{animation:fxIDash .8s linear infinite}
+@keyframes fxIDash{to{transform:translateX(-28px)}}
+#fxintro .i-st{animation:fxISt .45s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.75s + var(--i) * .16s)}
+@keyframes fxISt{from{opacity:0;transform:translateY(18px) scale(.5)}}
+#fxintro .i-on{opacity:0;animation:fxIOn .3s ease-out forwards;animation-delay:calc(1.25s + var(--i) * .27s)}
+@keyframes fxIOn{to{opacity:1}}
+#fxintro .i-lab{animation:fxILab .4s ease-out both;animation-delay:calc(.9s + var(--i) * .16s)}
+@keyframes fxILab{from{opacity:0;transform:translateY(6px)}}
+#fxintro .i-box{animation:fxIBox 1.75s 1.05s cubic-bezier(.45,0,.4,1) both}
+@keyframes fxIBox{0%{opacity:0;transform:translateX(0)}8%{opacity:1}92%{opacity:1;transform:translateX(560px)}100%{opacity:0;transform:translateX(600px)}}
+#fxintro .i-title{animation:fxITitle .6s 2.45s cubic-bezier(.2,.8,.2,1) both}
+#fxintro .i-sub{animation:fxITitle .6s 2.7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fxITitle{from{opacity:0;transform:translateY(14px)}}
+#fxintro .i-line{transform-origin:center;animation:fxILine .6s 2.6s ease-out both}
+@keyframes fxILine{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){#fxintro{display:none}}
+
+/* ===== chuyển màn (đổi mục) ===== */
+#main.fx-enter>*{animation:fxRise .42s cubic-bezier(.2,.8,.2,1) both}
+#main.fx-enter>*:nth-child(2){animation-delay:.04s}#main.fx-enter>*:nth-child(3){animation-delay:.08s}#main.fx-enter>*:nth-child(4){animation-delay:.12s}#main.fx-enter>*:nth-child(n+5){animation-delay:.16s}
+#main.fx-enter .icard,#main.fx-enter .lane,#main.fx-enter .ocard{animation:fxRise .42s cubic-bezier(.2,.8,.2,1) both}
+#main.fx-enter .inbox>.icard:nth-child(2){animation-delay:.05s}#main.fx-enter .inbox>.icard:nth-child(3){animation-delay:.1s}#main.fx-enter .inbox>.icard:nth-child(4){animation-delay:.15s}#main.fx-enter .inbox>.icard:nth-child(n+5){animation-delay:.2s}
+@keyframes fxRise{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){#main.fx-enter>*,#main.fx-enter .icard{animation:none!important}}
+
+/* ===== chuông reo: đồng hồ về 0 / quá hạn ===== */
+#fxalarm{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:90;width:min(620px,calc(100% - 16px));display:flex;align-items:center;gap:12px;background:#A8331F;color:#fff;border-radius:18px;padding:10px 12px 10px 10px;box-shadow:0 18px 50px #5A0F0466;animation:fxAlIn .35s cubic-bezier(.2,1.3,.4,1),fxAlGlow 1.5s ease-in-out infinite}
+#fxalarm.warn{background:#8F5B0E;box-shadow:0 18px 50px #4A2E0566}
+#fxalarm.quiet{animation:fxAlIn .35s}
+@keyframes fxAlIn{from{transform:translate(-50%,-30px);opacity:0}}
+@keyframes fxAlGlow{50%{box-shadow:0 18px 50px #5A0F0466,0 0 0 6px #E9604A55}}
+#fxalarm .aic{flex-shrink:0;width:54px;height:58px;display:flex;align-items:center;justify-content:center;background:#ffffff1F;border-radius:14px;animation:fxShake .55s linear infinite}
+#fxalarm.quiet .aic{animation:none}
+#fxalarm .atx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.3}
+#fxalarm .atx b{font-size:16px}
+#fxalarm .atx span{font-size:13px;opacity:.92}
+#fxalarm .atx .snd{font-weight:700;color:#FFE29A}
+#fxalarm .aact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#fxalarm .btn{background:transparent;color:#fff;border-color:#ffffff88;height:38px}
+#fxalarm .btn.off{background:#fff;color:#A8331F;border-color:#fff}
+#fxalarm.warn .btn.off{color:#8F5B0E}
+@media (max-width:560px){#fxalarm{flex-wrap:wrap}#fxalarm .aact{width:100%}#fxalarm .aact .btn{flex:1}}
+@keyframes fxShake{0%,100%{transform:rotate(0)}15%{transform:rotate(-14deg) translateX(-1px)}30%{transform:rotate(12deg) translateX(1px)}45%{transform:rotate(-10deg)}60%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}}
+/* đồng hồ 3D trên thẻ việc đang làm */
+.rclk{display:flex;align-items:center;gap:12px}
+#runClockIco{width:56px;height:62px;flex-shrink:0;filter:drop-shadow(0 6px 10px #0005)}
+#runClockIco svg{width:100%;height:100%;display:block}
+#runClockIco.near{animation:fxShake 1.2s ease-in-out infinite}
+#runClockIco.over,#runClockIco.shake{animation:fxShake .45s linear infinite}
+@media (prefers-reduced-motion:reduce){#fxalarm,#fxalarm .aic,#runClockIco{animation:none!important}}
+/* chuông thông báo lắc khi có tin mới */
+#bellBtn.ringing svg{animation:fxBellR 1.2s ease-in-out}
+@keyframes fxBellR{0%,100%{transform:rotate(0)}10%{transform:rotate(18deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-9deg)}50%{transform:rotate(5deg)}60%{transform:rotate(-2deg)}}
+#bellBtn svg{transform-origin:50% 10%}
+@media (max-width:420px){#top .appn{display:none}}
+@media (max-width:520px){.fxflow .fh span{display:none}}

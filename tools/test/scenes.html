@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../motion.css">
+<style>body{font-family:Aptos,system-ui,sans-serif;margin:10px;background:#fff}.r{display:grid;grid-template-columns:80px repeat(4,1fr);gap:6px;margin-bottom:6px;align-items:center}.r b{font-size:12px}.fx [class]{animation-play-state:paused!important}</style>
+<body><div id="g"></div><script src="../../motion.js"></script><script>
+const ks=(location.hash.slice(1)||"po,ton,ngay,pi,chot,lay,tem,kiem,tt,hq,giao,vat,issue,assign,hours").split(",");
+document.getElementById("g").innerHTML=ks.map(k=>'<div class="r"><b>'+k+'</b>'+[0,1,2,3].map(b=>FX.scene(k,{ph:-(b*2+1.7)})).join("")+'</div>').join("");
+</script>
