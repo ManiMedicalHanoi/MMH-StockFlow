@@ -342,12 +342,8 @@ function done(o){o=o||{};SND.done();vib([60,40,120]);if(RM()){return}
 /* ===== tin mới: chuông lắc + âm báo ===== */
 function ping(lv){if(lv>=1)SND.msg(lv<2);const b=document.getElementById("bellBtn");if(b){b.classList.remove("ringing");void b.offsetWidth;b.classList.add("ringing");setTimeout(()=>b.classList.remove("ringing"),1500)}}
 
-/* ===== băng chuyền đơn hàng (Cần làm) ===== */
+/* biểu tượng chặng (màn mở đầu) */
 const SICO={nhan:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/>',npp:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',kho:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',cho:'<path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16" cy="17.5" r="1.8"/>',xong:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 9l2 2 4-4"/>'};
-function flow(st){return '<div class="fxflow"><div class="fh"><b>Dòng chảy đơn hàng</b><span class="tiny muted">'+st.reduce((a,s)=>a+s.c,0)+' đơn đang xử lý</span></div><div class="fxsts">'+
-  st.map(s=>'<button class="fxst'+(s.c?"":" z")+(s.late?" late":"")+'" data-tab="tong" title="'+esc(s.d||"")+'"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(SICO[s.k]||SICO.kho)+'</svg><span class="n">'+s.c+'</span></span><b>'+esc(s.n)+'</b></button>').join("")+
-  '</div><div class="fxbelt"><i></i><i></i><i></i></div></div>'}
-
 /* ===== màn mở đầu (1 lần / lần mở app) ===== */
 function intro(force){
   if(!force){try{if(sessionStorage.getItem("sf_intro"))return;sessionStorage.setItem("sf_intro","1")}catch(e){}
@@ -376,6 +372,6 @@ function intro(force){
   document.body.appendChild(el);setTimeout(()=>{if(el.isConnected)el.remove()},4600);
 }
 
-window.FX={scene,art,glyph,player,gallery,done,ping,flow,intro,Alarm,SND,G,has:k=>!!SC[k],clock3:r=>'<svg viewBox="-30 -32 60 66" aria-hidden="true">'+clock3(r||20)+'</svg>'};
+window.FX={scene,art,glyph,player,gallery,done,ping,intro,Alarm,SND,G,has:k=>!!SC[k],clock3:r=>'<svg viewBox="-30 -32 60 66" aria-hidden="true">'+clock3(r||20)+'</svg>'};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{defs();intro()});else{defs();intro()}
 })();

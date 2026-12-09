@@ -472,7 +472,7 @@ body.wide #main{max-width:none}
 .t.nmap td{vertical-align:top}
 @media (max-width:760px){.t.nmap thead{display:none}.t.nmap tr{display:block;border-top:1px solid var(--rule);padding:8px 0}.t.nmap td{display:block;border:0;padding:2px 10px}.t.nmap td[data-l]::before{content:attr(data-l) ": ";color:var(--sub);font-size:12px}}.nnotes{margin:10px 0 0;padding-left:18px;display:grid;gap:4px}
 </style>
-<link rel="stylesheet" href="motion.css?v=3">
+<link rel="stylesheet" href="motion.css?v=4">
 <style id="v27-css">
 /* v2.7 · Trạng thái đơn (quản lý): mỗi đơn 1 dòng — đang ở bước nào, ai làm, còn bao lâu tới hạn */
 .tvseg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
@@ -534,17 +534,51 @@ body.wide #main{max-width:none}
   .trk i em{display:none}.trk i b{width:14px;height:14px}.trk i.c b{width:18px;height:18px}.trk i::before{top:6px}
 }
 </style>
+<style id="v28-css">
+/* v2.8 · Trạng thái: 5 chặng có hoạt ảnh (bấm lọc), bước trong chặng, vấn đề trên từng dòng */
+.sgrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.sgc{border:1px solid var(--rule);background:#fff;border-radius:14px;padding:6px 6px 8px;display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--txt);transition:transform .15s,box-shadow .15s}
+.sgc:hover{transform:translateY(-2px);box-shadow:0 8px 20px #2C4A5E1A}
+.sgc .sgi{display:block;border-radius:10px;overflow:hidden}
+.sgc .sgt{display:flex;flex-direction:column;gap:1px;padding:0 4px}
+.sgc .sgt b{color:var(--ink);font-size:14.5px}
+.sgc .sgt span{font-size:13px;color:var(--sub)}
+.sgc .sgt em{font-style:normal;color:var(--bad);font-weight:700}
+.sgc.z{opacity:.6}
+.sgc.bad{border-color:#E7B3A8}
+.sgc.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:var(--pale)}
+.sstep-l{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sstep{flex:0 0 auto;min-width:74px;flex-direction:row;gap:6px;padding:6px 10px;font-size:12.5px}
+.sstep b{font-size:15px}
+.slh{display:flex;align-items:center;gap:10px;margin:4px 0 8px;color:var(--ink);font-size:15px;scroll-margin-top:70px;border-radius:8px}
+.slh.ping{animation:v28Ping 1s ease-out}
+@keyframes v28Ping{0%{background:var(--cream)}100%{background:transparent}}
+.srow{grid-template-areas:"o t n" "p p p";row-gap:10px}
+.s-o{grid-area:o}.s-t{grid-area:t}.s-n{grid-area:n}.s-p{grid-area:p}
+.s-p{display:flex;flex-wrap:wrap;gap:6px;border-top:1px dashed var(--rule);padding-top:8px}
+.pb{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:4px 9px;font-size:13px;line-height:1.3;background:var(--warnbg);color:var(--warn)}
+.pb.bad{background:var(--badbg);color:var(--bad);font-weight:700}
+.s-sc{width:128px}
+@media (max-width:1100px){.srow{grid-template-areas:"o n" "t t" "p p"}}
+@media (max-width:760px){
+  .sgrow{display:flex;overflow-x:auto;margin:0 -12px 8px;padding:0 12px 2px;scrollbar-width:none}.sgrow::-webkit-scrollbar{display:none}
+  .sgc{flex:0 0 128px}
+  .sstep-l{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 10px;padding:0 12px;scrollbar-width:none}.sstep-l::-webkit-scrollbar{display:none}
+  .srow{grid-template-areas:"o" "n" "p" "t"}
+  .s-sc{width:118px}
+}
+</style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="ovs"></div>
-<script src="motion.js?v=3"></script>
+<script src="motion.js?v=4"></script>
 <script>
 /* MMH StockFlow v2.0 (07/12/2026) — bản thử, kho riêng MMH-StockFlow. Máy chủ: Training Hub ▸ RH_StockFlow.gs (action sf*). Dữ liệu thử riêng, không đụng file thật. */
 (function(){
 "use strict";
-const VERSION="2.7";
+const VERSION="2.8";
 const FX=window.FX||null;  /* v2.6: lớp hoạt ảnh motion.js (cảnh 3D từng bước, Cách làm, chuông reo) */
 const API="https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
 const VAPID="BI6HyiX5a_bjysyRhpTXX02o0AWqCxtMVGcr3LKhxJUvRStnbGEM_-PYlSwUYMpcnlr8xWxh_MbhZcZ6_5Btnlw";
@@ -1345,27 +1379,50 @@ function sRow(o,I){
    '<div class="s-t">'+trk(o,I,k)+'</div>'+
    '<div class="s-n">'+(FX&&sc?'<span class="s-sc">'+FX.scene(sc)+'</span>':"")+'<div class="s-nt"><span class="tiny muted">'+(I.closed?"Đã xong":"Bước "+idx+"/"+ss.length)+'</span><b>'+esc(I.closed?"Đã xuất HĐ VAT":k?SK[k].n:N.t)+'</b>'+
      '<span class="small muted">'+esc(I.closed?ddmm(stp(o,"vat").at):N.who.length?N.who.join(", "):"Chưa phân việc")+'</span>'+(I.closed?"":dueTag(d))+
-     (par?'<span class="tiny s-par">Song song: Xác nhận thanh toán'+(paidSum(o)&&o.amount?" · đã nhận "+Math.round(paidSum(o)/o.amount*100)+"%":"")+'</span>':"")+(iss?'<span class="tiny s-iss">'+ico("alert",13)+iss+' sự cố</span>':"")+'</div></div></button>'}
+     (par?'<span class="tiny s-par">Song song: Xác nhận thanh toán'+(paidSum(o)&&o.amount?" · đã nhận "+Math.round(paidSum(o)/o.amount*100)+"%":"")+'</span>':"")+'</div></div>'+(()=>{const P=probs(o,I);return P.length?'<div class="s-p">'+P.map(([c,t])=>'<span class="pb '+c+'">'+(c==="bad"?ico("alert",13):"")+esc(t)+'</span>').join("")+'</div>':""})()+'</button>'}
 function tvSeg(){return '<div class="tvseg" role="tablist"><button class="'+(UI.tv!=="board"?"on":"")+'" data-tv="list">Danh sách</button><button class="'+(UI.tv==="board"?"on":"")+'" data-tv="board">Theo chặng</button></div>'}
+/* v2.8: các chặng (5 ô có hoạt ảnh) ⇒ bấm lọc danh sách; trong chặng ⇒ từng bước; vấn đề của đơn hiện ngay trên dòng */
+const STG=[["nhan","Nhận đơn",["po","ton"],"po"],["npp","Chốt với NPP",["ngay","pi","chot"],"pi"],["kho","Chuẩn bị hàng",["lay","tem","kiem"],"kiem"],["cho","Chờ giao",["tt","hq","giao"],"giao"],["xong","Đã giao",["vat"],"vat"]];
+function probs(o,I){
+  const out=[],k=stNow(o,I).k,d=stepDue(o,I,k),L=dueLeft(d);
+  oTasks(o).filter(t=>t.st==="issue"&&t.issue).forEach(t=>out.push(["bad","Sự cố: "+t.issue.type+(t.issue.note?" · "+t.issue.note:"")+" ("+t.who+", "+STAGE_TXT[t.stage]+")"+(t.issue.st==="npp"?" · đang hỏi NPP":"")]));
+  if(L!=null&&L<0)out.push(["bad","Quá hạn "+shortDur(L)+": "+SK[k].n+" · "+(stNow(o,I).N.who.join(", ")||"chưa có người làm")]);
+  else if(I.late)out.push(["bad","Quá ngày giao "+o.due.slice(8)+"/"+o.due.slice(5,7)+", chưa giao"]);
+  if(I.payBlock)out.push(["bad","Đã đóng thùng, chưa đủ tiền: chưa giao được"]);
+  else if(I.st.tt.st==="wait"&&paidSum(o)>0&&o.amount)out.push(["warn","Thanh toán thiếu "+vnd(o.amount-paidSum(o))+" đ"]);
+  if(k&&SK[k].pk!=null&&!stageInfo(o,SK[k].pk).ts.length)out.push(["warn","Chưa phân việc "+SK[k].n.toLowerCase()]);
+  const ton=stp(o,"ton");if(ton.done&&ton.ok===0&&!I.delivered)out.push(["warn","Thiếu hàng"+(ton.note?": "+ton.note:"")]);
+  if(k==="chot"){const pa=stp(o,"pi").at;if(pa&&workMins(pa,now())>120)out.push(["warn","NPP chưa chốt sau "+wdur(workMins(pa,now()))+" làm việc"])}
+  if(o.export&&I.st.hq.st==="wait"&&I.st.kiem.st==="done")out.push(["warn","Chờ thông quan"]);
+  return out}
 function vTong(){
   if(UI.tv==="board"||UI.flt==="hist")return vBoard();
   const os=activeOrders(),I=new Map(os.map(o=>[o.id,oInfo(o)]));
   const info=o=>I.get(o.id),openO=os.filter(o=>!info(o).closed);
   const nowK=o=>stNow(o,info(o)).k,dl=o=>dueLv(stepDue(o,info(o),nowK(o)));
   const isLate=o=>{const x=info(o);return !x.delivered&&(x.late||dl(o)<0)},isSoon=o=>{const L=dl(o);return L>=0&&L<=60},isIss=o=>oTasks(o).some(t=>t.st==="issue");
+  const isProb=o=>probs(o,info(o)).length>0;
   const today=dkey(),shipT=openO.filter(o=>o.due===today&&!info(o).delivered);
-  const f=UI.flt||"open",sk=UI.sk||"";
-  let L=f==="late"?openO.filter(isLate):f==="soon"?openO.filter(isSoon):f==="iss"?openO.filter(isIss):f==="today"?shipT:f==="all"?os.filter(o=>!info(o).closed||dkey(stp(o,"vat").at)>=dkey(now()-7*864e5)):openO;
-  if(sk)L=L.filter(o=>nowK(o)===sk);
+  const f=UI.flt||"open",sk=UI.sk||"",sg=UI.stg||"";
+  const base=f==="late"?openO.filter(isLate):f==="soon"?openO.filter(isSoon):f==="iss"?openO.filter(isIss):f==="prob"?openO.filter(isProb):f==="today"?shipT:f==="all"?os.filter(o=>!info(o).closed||dkey(stp(o,"vat").at)>=dkey(now()-7*864e5)):openO;
+  const stgOf=o=>colOf(o,info(o));
+  let L=base;if(sg)L=L.filter(o=>stgOf(o)===sg);if(sk)L=L.filter(o=>nowK(o)===sk);
   L=L.slice().sort((a,b)=>(isLate(b)-isLate(a))||(dl(a)-dl(b))||((a.due||"9")<(b.due||"9")?-1:1));
-  const cnt={};openO.forEach(o=>{const k=nowK(o);if(k)cnt[k]=(cnt[k]||0)+1});const lateK={};openO.filter(isLate).forEach(o=>{lateK[nowK(o)]=1});
+  const cnt={},lateK={};base.forEach(o=>{const k=nowK(o);if(k){cnt[k]=(cnt[k]||0)+1;if(isLate(o))lateK[k]=(lateK[k]||0)+1}});
   const tile=(k,t,n,cls)=>'<button class="stile'+(f===k?" on":"")+(cls&&n?" "+cls:"")+'" data-flt="'+k+'"><b class="num">'+n+'</b><span>'+t+'</span></button>';
+  const stc=STG.map(([k,n,ks,sc])=>{const os2=base.filter(o=>stgOf(o)===k),lt=os2.filter(isLate).length;
+    return '<button class="sgc'+(sg===k?" on":"")+(os2.length?"":" z")+(lt?" bad":"")+'" data-stg="'+k+'">'+(FX?'<span class="sgi">'+FX.scene(sc,os2.length?{}:{still:1})+'</span>':"")+'<span class="sgt"><b>'+n+'</b><span class="num">'+os2.length+' đơn'+(lt?' · <em>'+lt+' quá hạn</em>':"")+'</span></span></button>'}).join("");
+  const stepKs=sg?STG.find(x=>x[0]===sg)[2]:STEPS.map(x=>x.k);
+  const lab=(sg?STG.find(x=>x[0]===sg)[1]:"")+(sk?(sg?" · ":"")+SK[sk].n:"");
   let h='<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><h1 style="margin:0">Trạng thái đơn hàng</h1><div class="row" style="gap:8px">'+tvSeg()+'<button class="chip" data-flt="hist">Lịch sử</button></div></div>'+
-   '<div class="stiles">'+tile("open","Đang xử lý",openO.length)+tile("late","Quá hạn",openO.filter(isLate).length,"bad")+tile("soon","Đến hạn ≤ 1 giờ",openO.filter(isSoon).length,"warn")+tile("today","Giao hôm nay",shipT.length)+tile("iss","Sự cố",openO.filter(isIss).length,"bad")+tile("all","Tất cả",os.filter(o=>!info(o).closed||dkey(stp(o,"vat").at)>=dkey(now()-7*864e5)).length)+'</div>'+
-   '<div class="ssteps"><span class="tiny muted">Số đơn theo bước</span><div class="sstep-l">'+STEPS.map(s=>'<button class="sstep'+(sk===s.k?" on":"")+(cnt[s.k]?"":" z")+(lateK[s.k]?" bad":"")+'" data-sk="'+s.k+'" title="'+esc(s.n)+'"><b class="num">'+(cnt[s.k]||0)+'</b><span>'+esc({tt:"Tiền về",hq:"Hải quan",chot:"NPP chốt"}[s.k]||s.s)+'</span></button>').join("")+'</div>'+(sk?'<button class="lnk tiny" data-sk="">Bỏ lọc bước: '+esc(SK[sk].n)+'</button>':"")+'</div>'+
-   '<div class="slist">'+(L.length?L.map(o=>sRow(o,info(o))).join(""):'<div class="card empty" style="padding:18px">Không có đơn.</div>')+'</div>';
+   '<div class="stiles">'+tile("open","Đang xử lý",openO.length)+tile("prob","Có vấn đề",openO.filter(isProb).length,"bad")+tile("late","Quá hạn",openO.filter(isLate).length,"bad")+tile("soon","Đến hạn ≤ 1 giờ",openO.filter(isSoon).length,"warn")+tile("today","Giao hôm nay",shipT.length)+tile("all","Tất cả",os.filter(o=>!info(o).closed||dkey(stp(o,"vat").at)>=dkey(now()-7*864e5)).length)+'</div>'+
+   '<div class="sgrow">'+stc+'</div>'+
+   '<div class="sstep-l">'+stepKs.filter(k=>SK[k]).map(k=>{const st=SK[k];return '<button class="sstep'+(sk===k?" on":"")+(cnt[k]?"":" z")+(lateK[k]?" bad":"")+'" data-sk="'+k+'" title="'+esc(st.n)+'"><b class="num">'+(cnt[k]||0)+'</b><span>'+esc({tt:"Tiền về",hq:"Hải quan",chot:"NPP chốt"}[k]||st.s)+'</span></button>'}).join("")+'</div>'+
+   '<div class="slh" id="slh"><b>'+(lab?esc(lab):"Tất cả các bước")+' · '+L.length+' đơn</b>'+(sg||sk?'<button class="lnk small" data-stg="" data-clr="1">Bỏ lọc</button>':"")+'</div>'+
+   '<div class="slist">'+(L.length?L.map(o=>sRow(o,info(o))).join(""):'<div class="card empty" style="padding:18px">Không có đơn ở đây.</div>')+'</div>';
   return h;
 }
+function stJump(){const c=$(".sgc.on");if(c&&c.parentNode.scrollWidth>c.parentNode.clientWidth)c.parentNode.scrollTo({left:c.offsetLeft-12,behavior:"smooth"});const e=$("#slh");if(!e)return;const top=e.getBoundingClientRect().top;if(top>innerHeight*.7||top<0)scrollTo({top:scrollY+top-70,behavior:"smooth"});e.classList.remove("ping");void e.offsetWidth;e.classList.add("ping")}
 function staffStrip(){
   const ss=D.staff.filter(s=>s.active!==false);if(!ss.length)return "";
   return '<h2>Kho hôm nay</h2><div class="kpis">'+ss.map(s=>{const b=budgetOf(s),A=b.sh;const r=D.tasks.find(t=>onPerson(t,s.name)&&t.st==="run");
@@ -2342,7 +2399,8 @@ function wire(){
   if($("#tutBtn"))$("#tutBtn").onclick=()=>{P.tutOpen=P.tutOpen===1?0:1;P.tutDone.intro=1;saveP();renderOv()};
   $$("[data-flt]").forEach(b=>b.onclick=()=>{UI.flt=b.dataset.flt==="new"?"all":b.dataset.flt;render()});
   $$("[data-tv]").forEach(b=>b.onclick=()=>{UI.tv=b.dataset.tv;if(UI.tv==="list"&&UI.flt==="hist")UI.flt="open";render()});
-  $$("[data-sk]").forEach(b=>b.onclick=()=>{UI.sk=UI.sk===b.dataset.sk?"":b.dataset.sk;render()});
+  $$("[data-sk]").forEach(b=>b.onclick=()=>{UI.sk=UI.sk===b.dataset.sk?"":b.dataset.sk;render();stJump()});
+  $$("[data-stg]").forEach(b=>b.onclick=()=>{if(b.dataset.clr){UI.stg="";UI.sk=""}else{UI.stg=UI.stg===b.dataset.stg?"":b.dataset.stg;UI.sk=""}render();stJump()});
   $$("[data-tflt]").forEach(b=>b.onclick=()=>{UI.tflt=b.dataset.tflt;render()});
   $$("#main [data-ord]").forEach(b=>b.onclick=e=>{e.preventDefault();openOrder(b.dataset.ord)});
   const no=$("#newOrd");if(no)no.onclick=()=>{UI.create=newCreate();renderOv()};
