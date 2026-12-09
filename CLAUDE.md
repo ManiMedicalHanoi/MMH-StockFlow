@@ -55,3 +55,5 @@ App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiể
   - **Chuông reo** `FX.Alarm` (âm to, rung, thanh đỏ trên cùng, reo 1,5 giây / lần tới khi bấm **Tắt chuông**, tối đa 3 phút; đã tắt nhớ ở `localStorage.sf_alarm_off` theo khoá): việc đang làm về 0 (`run|<việc>|<định mức>` ⇒ xin thêm 15 phút thì định mức đổi, về 0 lần nữa lại reo; nút +15 phút · Báo sự cố) và hạn KPI của văn phòng vừa quá (`sla|…`, kiểu "warn", nút Mở đơn; GĐ / HOD không reo).
     Đồng hồ 3D `#runClockIco` lắc nhẹ khi còn ≤ 5 phút, lắc mạnh khi quá giờ. Trình duyệt chỉ phát âm thanh sau 1 lần chạm ⇒ thanh chuông nhắc "Chạm vào màn hình để bật âm thanh".
   - Đổi motion.* ⇒ tăng `?v=` ở index.html. Cảnh / lời hướng dẫn mới ⇒ thêm vào `SC` + `G` (+ `PHASES` nếu hiện ở thư viện).
+  - Lời trên giao diện (người dùng 09/12/2026): ngắn, dùng đúng tên bước như app (Tiếp nhận PO, Kiểm tồn kho, Xác nhận ngày giao, Gửi xác nhận + PI cho NPP, NPP chốt đơn, Lấy hàng, Dán tem, đóng gói, Kiểm, đóng thùng, Xác nhận thanh toán, Thủ tục hải quan, Giao hàng, Xuất HĐ VAT);
+    KHÔNG ghi "theo SOP / MMHSOP_002", mã KPI hay câu giải thích dài trên màn hình. Mỗi nhịp ≤ ~6 chữ, mục "Lưu ý" 1 câu.

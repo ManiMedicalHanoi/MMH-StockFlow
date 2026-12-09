@@ -120,7 +120,7 @@ const SC={
   T(203,28,A("in2",'<rect width="74" height="16" fill="'+u("fxINK")+'"/><text x="5" y="11" font-size="7.5" font-weight="800" fill="#fff">Re: Xác nhận + PI</text><rect x="5" y="22" width="56" height="3.5" rx="1.7" fill="#C9D8E4"/><rect x="5" y="30" width="44" height="3.5" rx="1.7" fill="#C9D8E4"/>'+T(5,42,'<rect width="64" height="22" rx="5" fill="#DDF0E7" stroke="'+C.ok+'"/><text x="6" y="14.5" font-size="8" font-weight="900" fill="'+C.okd+'">Đồng ý</text>'+T(54,11,check(6.5)))+'<rect x="5" y="72" width="60" height="3.5" rx="1.7" fill="#DCE6EE"/><rect x="5" y="80" width="40" height="3.5" rx="1.7" fill="#DCE6EE"/>'))+
   T(201,26,'<rect class="flash3" width="78" height="118" rx="4" fill="#fff"/>')+
   T(196,14,A("pop3",'<path d="M-6 10V-6H10M78 -6H94V10M94 132V148H78M10 148H-6V132" fill="none" stroke="#F2B33D" stroke-width="3.2" stroke-linecap="round"/>'))+
-  T(100,24,A("pop4",pill(84,"Sẵn sàng · giao việc",u("fxOK"))))+T(126,104,A("in4",avatar("#2E7D6B","")+T(18,-14,A("ring4",'<path d="M-5 3a5 5 0 1110 0c0 2 1.5 3 1.5 3h-13s1.5-1 1.5-3" fill="'+u("fxAM")+'" stroke="#B37A1D"/>'))+'<text y="38" font-size="8" font-weight="800" text-anchor="middle" fill="'+C.ink+'">Đàm Hà</text>'))
+  T(100,24,A("pop4",pill(66,"Sẵn sàng",u("fxOK"))))+T(126,104,A("in4",avatar("#2E7D6B","")+T(18,-14,A("ring4",'<path d="M-5 3a5 5 0 1110 0c0 2 1.5 3 1.5 3h-13s1.5-1 1.5-3" fill="'+u("fxAM")+'" stroke="#B37A1D"/>'))+'<text y="38" font-size="8" font-weight="800" text-anchor="middle" fill="'+C.ink+'">Đàm Hà</text>'))
  },
  lay(){const sx=[[20,18],[52,18],[22,66]];return bg()+
   T(12,22,shelf(122,126,[42,90])+T(70,16,carton(40,26,8))+T(80,64,carton(36,26,8)))+
@@ -160,7 +160,7 @@ const SC={
   T(196,64,'<rect width="108" height="62" rx="10" fill="#fff" stroke="'+C.steel+'" stroke-width="1.6" stroke-dasharray="5 4"/><text x="54" y="58" font-size="7.5" font-weight="700" text-anchor="middle" fill="'+C.grey+'">Chứng từ thanh toán</text>')+
   T(128,62,A("tt-unc",paper(46,58,3,"UNC",C.ok)))+
   T(140,134,A("in4",sh(13,14,16,3)+T(13,0,A("tt-shackle",'<path d="M-7 0V-7a7 7 0 0114 0V0" fill="none" stroke="#7C8C9A" stroke-width="3.4"/>'))+'<rect x="0" y="-1" width="26" height="18" rx="4" fill="'+u("fxAM")+'" stroke="#B37A1D"/><circle cx="13" cy="7" r="2.6" fill="#7A5214"/>'))+
-  T(186,136,A("pop4",pill(110,"Đủ tiền · kho giao được",u("fxOK"))))
+  T(186,136,A("pop4",pill(76,"Giao được",u("fxOK"))))
  },
  hq(){return bg()+
   T(34,16,paper(124,130,0,"TỜ KHAI HẢI QUAN",C.ink,{fs:8})+[0,1,2,3,4].map(i=>'<rect x="10" y="'+(28+i*18)+'" width="34" height="4" rx="2" fill="#B9CBD9"/><path class="dr2" pathLength="1" d="M50 '+(30+i*18)+'H'+(110-(i%2)*24)+'" stroke="'+C.ink+'" stroke-width="2.4" stroke-linecap="round" style="--d:'+(i*.15)+'s"/>').join(""))+
@@ -177,7 +177,7 @@ const SC={
   T(14,22,A("in3",paper(78,90,3,"PHIẾU XUẤT KHO",C.ink,{fs:6.5})+'<path class="dr3" pathLength="1" d="M12 76c6-10 10 6 16-2s8-8 12 0 10-4 14 2" fill="none" stroke="'+C.blue+'" stroke-width="2" stroke-linecap="round" style="--d:.5s"/><path d="M10 82H68" stroke="#B9CBD9"/>'))+
   T(14,22,A("pop4",'<path d="M-6 8V-6H8M72 -6H86V8M86 84V98H72M8 98H-6V84" fill="none" stroke="#F2B33D" stroke-width="3" stroke-linecap="round"/>'))+
   '<rect class="flash4" x="8" y="16" width="90" height="102" rx="4" fill="#fff"/>'+
-  T(110,24,A("pop4",pill(96,"Đúng hạn · P2-01",u("fxOK"))))
+  T(110,24,A("pop4",pill(64,"Đúng hạn",u("fxOK"))))
  },
  vat(){return bg()+
   T(34,14,paper(118,134,0,"HOÁ ĐƠN GTGT",C.bad,{fs:8.5})+[0,1,2,3,4].map(i=>'<path class="dr2" pathLength="1" d="M10 '+(32+i*14)+'H'+(108-(i%3)*18)+'" stroke="#9FB3C4" stroke-width="3.2" stroke-linecap="round" style="--d:'+(i*.15)+'s"/>').join("")+
@@ -185,14 +185,14 @@ const SC={
   T(144,40,A("pop3",'<text font-size="8" font-weight="900" text-anchor="end" fill="'+C.bad+'">Số 0001234</text>'))+
   T(124,92,A("pop3",'<circle r="20" fill="none" stroke="'+C.bad+'" stroke-width="2.6" opacity=".85"/><circle r="15" fill="none" stroke="'+C.bad+'" stroke-width="1" opacity=".85"/><text y="3" font-size="7.5" font-weight="900" text-anchor="middle" fill="'+C.bad+'">ĐÃ KÝ</text>'))+
   T(206,44,A("in4",sh(44,44,44,4)+'<path d="M18 40a18 18 0 01-2-36 24 24 0 0146 4 16 16 0 0110 32z" fill="'+u("fxPW")+'" stroke="'+C.steel+'" stroke-width="1.6"/>'+T(40,14,A("vat-up",'<path d="M0 22V0M-8 8L0 0 8 8" stroke="'+C.ok+'" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'))))+
-  T(196,104,A("pop4",pill(106,"Trong ngày giao hàng",u("fxOK"))))+T(296,40,A("pop4",check(12)))
+  T(196,104,A("pop4",pill(80,"Đã xuất HĐ",u("fxOK"))))+T(296,40,A("pop4",check(12)))
  },
  issue(){return bg()+
   T(32,78,carton(92,62,14)+'<path d="M64 0l8 14-6 8 10 10" fill="none" stroke="#5C4321" stroke-width="2" stroke-linejoin="round"/>')+
   T(80,26,A("in1",A("pulse",'<path d="M0 -22L22 16H-22Z" fill="'+u("fxAM")+'" stroke="#B37A1D" stroke-width="1.4" stroke-linejoin="round"/><path d="M0 -8V5M0 10v.5" stroke="#5C3A08" stroke-width="3.2" stroke-linecap="round"/>')))+
   T(168,20,A("in2",'<rect x="2" y="3" width="124" height="32" rx="16" fill="#10212E" opacity=".14"/><rect width="124" height="32" rx="16" fill="#fff" stroke="'+C.bad+'" stroke-width="2"/><text x="62" y="20.5" font-size="11" font-weight="900" text-anchor="middle" fill="'+C.bad+'">Báo sự cố</text>'))+tap(270,44,2)+
   T(244,126,clock3(22,A("is-hand",'<path d="M0 0V-13" stroke="'+C.ink+'" stroke-width="2.6" stroke-linecap="round"/>'))+A("pop3",'<rect x="28" y="-10" width="6" height="20" rx="2" fill="'+C.ink+'"/><rect x="38" y="-10" width="6" height="20" rx="2" fill="'+C.ink+'"/>'))+
-  T(152,58,A("in4",'<path d="M0 0H138V30H22L10 40V30H0Z" fill="#fff" stroke="'+C.line+'" stroke-width="1.4"/><text x="10" y="13" font-size="8" font-weight="800" fill="'+C.okd+'">Đàm Hà: đã xử lý</text><text x="10" y="24" font-size="7.5" fill="'+C.grey+'">Đồng hồ chạy tiếp</text>'+T(124,15,check(8))))
+  T(152,58,A("in4",'<path d="M0 0H138V30H22L10 40V30H0Z" fill="#fff" stroke="'+C.line+'" stroke-width="1.4"/><text x="10" y="19" font-size="8.5" font-weight="800" fill="'+C.okd+'">Đã xử lý · làm tiếp</text>'+T(124,15,check(8))))
  },
  assign(){const P=[["H","#3A6EA5"],["T","#2E9E6B"],["P","#8F5B0E"]];return bg()+
   P.map((p,i)=>T(26,36+i*42,avatar(p[1],p[0]))+'<rect x="50" y="'+(28+i*42)+'" width="254" height="20" rx="6" fill="#fff" stroke="#D3DFE8"/>').join("")+
@@ -201,7 +201,7 @@ const SC={
   T(56,72,A("as-blk",'<rect width="92" height="16" rx="4" fill="'+u("fxST")+'"/><text x="46" y="11" font-size="7.5" font-weight="800" text-anchor="middle" fill="#fff">Dán tem</text>',"--d:.15s"))+
   T(116,114,A("as-blk",'<rect width="66" height="16" rx="4" fill="'+u("fxINK")+'"/><text x="33" y="11" font-size="7.5" font-weight="800" text-anchor="middle" fill="#fff">Kiểm</text>',"--d:.3s"))+
   tap(128,40,3)+
-  T(220,150,A("pop4",pill(84,"Đã gửi giao việc",u("fxOK"))))+T(196,154,A("ng-plane",plane()))
+  T(220,150,A("pop4",pill(64,"Đã gửi",u("fxOK"))))+T(196,154,A("ng-plane",plane()))
  },
  hours(){return bg()+
   T(64,92,A("in1",clock3(34)))+
@@ -209,29 +209,29 @@ const SC={
    T(4,3,A("grow1",'<rect width="70" height="14" rx="4" fill="'+u("fxOK")+'"/>'))+T(90,3,A("ho-edit",'<rect width="80" height="14" rx="4" fill="'+u("fxOK")+'"/>'))+
    '<text x="4" y="32" font-size="7.5" fill="'+C.grey+'">8:15 – 12:00</text><text x="92" y="32" font-size="7.5" fill="'+C.grey+'">13:00 – 17:00</text>')+
   tap(254,50,2)+
-  T(140,92,A("o3",pill(150,"Chờ Đàm Hà xác nhận",u("fxAM"),"#4D3208")))+
-  T(140,92,A("in4",pill(150,"Đàm Hà đã xác nhận",u("fxOK"))))+T(306,102,A("pop4",check(10)))
+  T(140,92,A("o3",pill(100,"Chờ xác nhận",u("fxAM"),"#4D3208")))+
+  T(140,92,A("in4",pill(100,"Đã xác nhận",u("fxOK"))))+T(306,102,A("pop4",check(10)))
  }
 };
 SC.avail=SC.hours;SC.behind=SC.assign;
 
 /* ===== lời hướng dẫn 4 nhịp + quy tắc SOP ===== */
 const G={
- po:{t:"Tiếp nhận PO",who:"Hỗ trợ bán hàng · Đàm Việt",lc:"#3A6EA5",c:["Nhận email đặt hàng (PO) của NPP","Mở PO: mã hàng, số lượng, ngày NPP muốn nhận","Tạo đơn: gõ mã hàng, số lượng, số thùng","Đính kèm ảnh PO ⇒ lưu vào hồ sơ đơn"],r:"Đồng hồ 3 giờ làm việc (KPI P2-03) bắt đầu từ lúc nhận PO. Mỗi NPP: tối đa 3 đơn lớn + 5 đơn bổ sung / tháng."},
- ton:{t:"Kiểm tồn kho",who:"Hỗ trợ bán hàng · Đàm Việt",lc:"#3A6EA5",c:["Mở đơn: xem mã hàng, số thùng","Đối chiếu từng mã với tồn kho","Đánh dấu đủ, hoặc ghi rõ phần thiếu","Bấm xác nhận ⇒ tự xin Đàm Hà ngày giao"],r:"Thiếu hàng vẫn xin được ngày giao, nhưng phải ghi rõ phần thiếu để Đàm Hà và NPP biết."},
- ngay:{t:"Xác nhận ngày giao",who:"Quản lý kho · Đàm Hà",lc:"#2E7D6B",c:["Chuông báo: Đàm Việt xin ngày giao","Chọn ngày kho giao được","Xác nhận trong 30 phút làm việc","Hệ thống báo Đàm Việt gửi PI cho NPP"],r:"KPI P2-02: xác nhận ngày giao ≤ 30 phút làm việc (8:15–12:00, 13:00–17:00, nghỉ Chủ nhật)."},
- pi:{t:"Gửi xác nhận + PI cho NPP",who:"Hỗ trợ bán hàng · Đàm Việt",lc:"#3A6EA5",c:["Lập PI: số lượng, ngày giao, giá trị đơn","Gửi email xác nhận kèm PI cho NPP","NPP nhận trong hạn 3 giờ làm việc","Tải PI đã gửi lên app, nhập giá trị đơn"],r:"KPI P2-03: phản hồi NPP ≤ 3 giờ làm việc tính từ lúc nhận PO. Kế toán được báo để theo dõi tiền về."},
- chot:{t:"NPP chốt đơn",who:"Hỗ trợ bán hàng · Đàm Việt",lc:"#3A6EA5",c:["NPP trả lời email xác nhận","Email ghi rõ NPP đồng ý đơn","Chụp / tải ảnh email lên app","Đơn sẵn sàng ⇒ Đàm Hà được báo giao việc"],r:"Chỉ khi có email NPP đồng ý, đơn mới chuyển sang giao việc đóng gói."},
- lay:{t:"Lấy hàng",who:"Nhân viên kho",lc:"#2E9E6B",c:["Xem phiếu: mã hàng, số lượng, thùng","Quét / đối chiếu mã trên kệ","Lấy đủ số lượng vào xe đẩy","Đủ hàng ⇒ chụp ảnh, bấm Hoàn thành"],r:"Bấm Bắt đầu khi làm, Hoàn thành khi xong (máy ảnh mở để chụp). Lấy hàng xong khâu dán tem mới bắt đầu."},
- tem:{t:"Dán tem, đóng gói",who:"Nhân viên kho",lc:"#2E9E6B",c:["In tem phụ tiếng Việt","Dán tem đúng vị trí, phẳng, không che mã","Đóng gói từng hộp","Đủ số hộp ⇒ chụp ảnh, bấm Hoàn thành"],r:"Nhóm hàng không có định mức dán tem thì bỏ qua khâu này. Thiếu tem / vật tư ⇒ Báo sự cố, đồng hồ dừng."},
- kiem:{t:"Kiểm, đóng thùng",who:"Nhân viên kho · 2 người",lc:"#2E9E6B",c:["Xếp hàng vào thùng theo phiếu","Người thứ hai kiểm chéo từng mã","Đóng nắp, dán băng keo","Dán số thùng ⇒ chụp ảnh thùng"],r:"Kiểm, đóng thùng luôn do 2 người kiểm cặp. Đóng thùng xong, kho chỉ giao khi Kế toán xác nhận đủ tiền."},
- tt:{t:"Xác nhận tiền về",who:"Kế toán",lc:"#8F5B0E",c:["Nhận báo có từ ngân hàng","Đối chiếu số tiền với giá trị PI","Tải chứng từ (UNC, email) lên app","Đủ tiền ⇒ kho mới được giao hàng"],r:"Thanh toán một phần vẫn khoá giao; Đàm Việt được nhắc NPP chuyển nốt."},
- hq:{t:"Thủ tục hải quan",who:"Xuất nhập khẩu",lc:"#6B5CA5",c:["Chuẩn bị tờ khai xuất khẩu","Khai đủ mã hàng, số lượng, trị giá","Chờ hải quan thông quan","Tải tờ khai lên app ⇒ xác nhận"],r:"Chỉ đơn xuất khẩu. Chưa thông quan thì kho chưa giao."},
- giao:{t:"Giao hàng",who:"Quản lý kho · Đàm Hà",lc:"#2E7D6B",c:["Xếp thùng lên xe","Giao tới NPP đúng ngày đã hẹn","NPP ký biên bản / phiếu xuất kho","Chụp phiếu có chữ ký ⇒ xác nhận đã giao"],r:"KPI P2-01: hệ thống tự tính Sớm / Đúng hạn / Trễ theo ngày giao đã xác nhận. Chỉ giao khi đã đủ tiền (và đã thông quan nếu xuất khẩu)."},
- vat:{t:"Xuất HĐ VAT",who:"Kế toán",lc:"#8F5B0E",c:["Hàng đã giao ⇒ xuất hoá đơn ngay","Lập hoá đơn theo đơn hàng","Ghi số hoá đơn","Tải hoá đơn lên app ⇒ đơn đóng"],r:"Xuất HĐ VAT trong ngày giao hàng."},
- issue:{t:"Báo sự cố",who:"Nhân viên kho ⇒ Đàm Hà",lc:"#A8331F",c:["Gặp vướng: thiếu hàng, sai lô, hàng lỗi…","Bấm Báo sự cố, chọn loại, ghi rõ","Đồng hồ việc dừng, giờ được trả lại","Đàm Hà xử lý ⇒ làm tiếp hoặc giao người khác"],r:"Sự cố cần NPP đồng ý ⇒ Đàm Việt hỏi NPP. Đàm Hà được nhắc khi sự cố chờ quá 15 / 30 phút."},
- assign:{t:"Phân việc đóng gói",who:"Quản lý kho · Đàm Hà",lc:"#2E7D6B",c:["Xem giờ làm của từng người","Bấm Phân việc tự động theo định mức","Kéo khối việc sang người khác nếu cần","Gửi giao việc ⇒ nhân viên nhận chuông"],r:"Phân việc theo giờ làm đã khai + định mức phút / cái; khâu sau chờ khâu trước cùng thùng; kiểm đóng thùng 2 người."},
- hours:{t:"Khai giờ làm",who:"Nhân viên kho ⇒ Đàm Hà",lc:"#2E7D6B",c:["Xem giờ làm mặc định trong ngày","Sửa giờ từ – đến nếu bận, báo nghỉ","Gửi: chờ Đàm Hà xác nhận","Đàm Hà xác nhận ⇒ lịch việc tự xếp lại"],r:"Khai trước tối đa 10 ngày làm việc. Giờ làm thay đổi thì việc chưa bắt đầu được chia lại."}
+ po:{t:"Tiếp nhận PO",who:"Đàm Việt",lc:"#3A6EA5",c:["Nhận PO từ NPP","Kiểm tra mã hàng, số lượng","Tạo đơn: mã, SL, thùng","Đính kèm PO"],r:"Mỗi NPP tối đa 3 đơn lớn + 5 đơn bổ sung / tháng."},
+ ton:{t:"Kiểm tồn kho",who:"Đàm Việt",lc:"#3A6EA5",c:["Mở đơn","Đối chiếu tồn kho từng mã","Ghi rõ phần thiếu (nếu có)","Xác nhận ⇒ xin ngày giao"],r:"Thiếu hàng vẫn xin ngày giao, ghi rõ phần thiếu."},
+ ngay:{t:"Xác nhận ngày giao",who:"Đàm Hà",lc:"#2E7D6B",c:["Nhận yêu cầu","Chọn ngày giao","Xác nhận","Đàm Việt gửi PI"],r:"Trong 30 phút làm việc."},
+ pi:{t:"Gửi xác nhận + PI cho NPP",who:"Đàm Việt",lc:"#3A6EA5",c:["Lập PI","Gửi email xác nhận + PI","NPP nhận","Tải PI, nhập giá trị đơn"],r:"Trong 3 giờ làm việc từ lúc nhận PO."},
+ chot:{t:"NPP chốt đơn",who:"Đàm Việt",lc:"#3A6EA5",c:["NPP trả lời","NPP đồng ý đơn","Tải ảnh email xác nhận","Đàm Hà giao việc đóng gói"],r:"Chỉ chuyển đóng gói khi có email NPP đồng ý."},
+ lay:{t:"Lấy hàng",who:"Nhân viên kho",lc:"#2E9E6B",c:["Xem phiếu lấy hàng","Đối chiếu mã trên kệ","Lấy đủ số lượng","Chụp ảnh ⇒ Hoàn thành"],r:"Lấy hàng xong mới dán tem."},
+ tem:{t:"Dán tem, đóng gói",who:"Nhân viên kho",lc:"#2E9E6B",c:["In tem phụ","Dán tem đúng vị trí","Đóng gói từng hộp","Chụp ảnh ⇒ Hoàn thành"],r:"Thiếu tem, vật tư ⇒ Báo sự cố."},
+ kiem:{t:"Kiểm, đóng thùng",who:"Nhân viên kho · 2 người",lc:"#2E9E6B",c:["Xếp hàng vào thùng","Kiểm chéo từng mã","Đóng nắp, dán băng keo","Dán số thùng ⇒ chụp ảnh"],r:"Kiểm cặp 2 người."},
+ tt:{t:"Xác nhận thanh toán",who:"Kế toán",lc:"#8F5B0E",c:["Nhận báo có","Đối chiếu với giá trị PI","Tải chứng từ thanh toán","Đủ tiền ⇒ mở khoá giao"],r:"Chưa đủ tiền thì chưa giao."},
+ hq:{t:"Thủ tục hải quan",who:"Xuất nhập khẩu",lc:"#6B5CA5",c:["Lập tờ khai","Khai mã hàng, số lượng","Thông quan","Tải tờ khai ⇒ xác nhận"],r:"Chỉ đơn xuất khẩu."},
+ giao:{t:"Giao hàng",who:"Đàm Hà",lc:"#2E7D6B",c:["Xếp thùng lên xe","Giao đúng ngày hẹn","NPP ký phiếu xuất kho","Chụp phiếu ⇒ xác nhận"],r:"Chỉ giao khi đủ tiền (và đã thông quan nếu xuất khẩu)."},
+ vat:{t:"Xuất HĐ VAT",who:"Kế toán",lc:"#8F5B0E",c:["Hàng đã giao","Lập hoá đơn","Ghi số hoá đơn","Tải hoá đơn ⇒ đóng đơn"],r:"Trong ngày giao hàng."},
+ issue:{t:"Báo sự cố",who:"Nhân viên kho",lc:"#A8331F",c:["Phát hiện vướng mắc","Báo sự cố, ghi rõ","Đồng hồ dừng","Đàm Hà xử lý ⇒ làm tiếp"],r:"Cần NPP đồng ý ⇒ Đàm Việt hỏi NPP."},
+ assign:{t:"Phân việc đóng gói",who:"Đàm Hà",lc:"#2E7D6B",c:["Xem giờ làm từng người","Phân việc tự động","Điều chỉnh nếu cần","Gửi giao việc"],r:"Khâu sau làm khi khâu trước cùng thùng đã xong."},
+ hours:{t:"Khai giờ làm",who:"Nhân viên kho",lc:"#2E7D6B",c:["Xem giờ làm mặc định","Sửa giờ / báo nghỉ","Gửi","Đàm Hà xác nhận"],r:"Khai trước tối đa 10 ngày làm việc."}
 };
 G.avail=G.hours;G.behind=Object.assign({},G.assign,{t:"Việc đang chậm"});
 const FLOW=["po","ton","ngay","pi","chot","lay","tem","kiem","tt","hq","giao","vat"];
@@ -259,9 +259,9 @@ function player(k,opt){opt=opt||{};k=SC[k]?k:"po";const g=G[k];CUR=k;
   if(opt.list)LIST=opt.list;if(LIST.indexOf(k)<0)LIST=FLOW.indexOf(k)>=0?FLOW:[k];
   const i=LIST.indexOf(k),ph=opt.beat!=null?-(opt.beat*2):0;
   mount('<div class="fxpl"><button class="fxx" data-fxclose aria-label="Đóng">✕</button><div class="stage">'+scene(k,{ph})+'<div class="fxprog" style="--ph:'+ph+'s"><i></i><i></i><i></i><i></i></div></div>'+
-   '<div class="side"><span class="lanec" style="background:'+g.lc+'">'+esc(g.who)+'</span><div><div class="no">'+(LIST.length>1?"Bước "+(i+1)+" / "+LIST.length:"Hướng dẫn")+'</div><h3>'+esc(g.t)+'</h3></div>'+
+   '<div class="side"><span class="lanec" style="background:'+g.lc+'">'+esc(g.who)+'</span><div><div class="no">'+(LIST.length>1?"Bước "+(i+1)+" / "+LIST.length:"")+'</div><h3>'+esc(g.t)+'</h3></div>'+
    '<ol class="fxbeats" style="--ph:'+ph+'s">'+g.c.map((c,j)=>'<li><button type="button" data-fxbeat="'+j+'"><b>'+(j+1)+'</b><span>'+esc(c)+'</span></button></li>').join("")+'</ol>'+
-   '<div class="fxrule"><b>QUY TẮC</b>'+esc(g.r)+'</div>'+
+   '<div class="fxrule"><b>LƯU Ý</b>'+esc(g.r)+'</div>'+
    '<div class="fxctl">'+(LIST.length>1?'<button class="btn sm" data-fxstep="-1" '+(i<=0?"disabled":"")+'>‹ Trước</button>':"")+'<button class="btn sm" data-fxpause data-fxfocus>Tạm dừng</button><button class="btn sm" data-fxbeat="0">Xem lại</button>'+(LIST.length>1?'<button class="btn sm pri" data-fxstep="1" '+(i>=LIST.length-1?"disabled":"")+'>Bước sau ›</button>':"")+(opt.from==="g"||(OV&&OV.dataset.from==="g")?'<button class="btn sm" data-fxgal>Tất cả các bước</button>':"")+'</div></div></div>',opt.from||(OV&&OV.dataset.from)||"");
   if(opt.from==="g"&&opt.who!=null)OV.dataset.who=opt.who}
 function step(d){const i=LIST.indexOf(CUR)+d;if(i>=0&&i<LIST.length)player(LIST[i])}
@@ -269,8 +269,8 @@ function togglePause(){const p=OV&&OV.querySelector(".fxpl");if(!p)return;p.clas
 function gallery(who,mine){CUR=null;const nv=who==="nv";
   const ph=PHASES.map(([n,ks])=>{ks=ks.filter(k=>!nv||["lay","tem","kiem","issue","hours"].includes(k));if(!ks.length)return "";
     return '<div class="ph">'+esc(n)+'<i></i></div><div class="fxgrid">'+ks.map(k=>'<button class="fxtile'+(mine&&mine.indexOf(k)>=0?" mine":"")+'" data-fxtile="'+k+'">'+scene(k,{still:1})+'<span class="tt"><span class="sn">'+(FLOW.indexOf(k)>=0?FLOW.indexOf(k)+1:"•")+'</span><b>'+esc(G[k].t)+'</b></span><span class="who">'+esc(G[k].who)+'</span></button>').join("")+'</div>'}).join("");
-  mount('<div class="fxgal"><button class="fxx" data-fxclose aria-label="Đóng">✕</button><h2>Cách làm từng bước</h2><div class="small muted">'+(nv?"Các việc của nhân viên kho: lấy hàng, dán tem, kiểm đóng thùng, báo sự cố, khai giờ làm.":"Quy trình xử lý đơn hàng theo MMHSOP_002: từ PO tới giao hàng và hoá đơn. Chạm một bước để xem hoạt ảnh hướng dẫn.")+'</div>'+
-   '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm pri" data-fxtile="'+(nv?"lay":"po")+'" data-fxfocus>'+playIco+'Xem lần lượt từ đầu</button><button class="btn sm" data-fxintro>Xem lại phần mở đầu</button></div>'+ph+'</div>',"g");
+  mount('<div class="fxgal"><button class="fxx" data-fxclose aria-label="Đóng">✕</button><h2>Cách làm từng bước</h2><div class="small muted">'+"Chạm một bước để xem."+'</div>'+
+   '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm pri" data-fxtile="'+(nv?"lay":"po")+'" data-fxfocus>'+playIco+'Xem từ đầu</button><button class="btn sm" data-fxintro>Xem lại mở đầu</button></div>'+ph+'</div>',"g");
   OV.dataset.who=who||"";
   /* rê chuột / chạm vào ô thì cảnh chạy */
   OV.querySelectorAll(".fxtile").forEach(t=>{const s=t.querySelector(".fx");t.addEventListener("mouseenter",()=>s.classList.remove("still"));t.addEventListener("mouseleave",()=>s.classList.add("still"));
@@ -344,7 +344,7 @@ function ping(lv){if(lv>=1)SND.msg(lv<2);const b=document.getElementById("bellBt
 
 /* ===== băng chuyền đơn hàng (Cần làm) ===== */
 const SICO={nhan:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/>',npp:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',kho:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',cho:'<path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16" cy="17.5" r="1.8"/>',xong:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 9l2 2 4-4"/>'};
-function flow(st){return '<div class="fxflow"><div class="fh"><b>Dòng chảy đơn hàng</b><span class="tiny muted">'+st.reduce((a,s)=>a+s.c,0)+' đơn đang xử lý · chạm để xem Toàn cảnh</span></div><div class="fxsts">'+
+function flow(st){return '<div class="fxflow"><div class="fh"><b>Dòng chảy đơn hàng</b><span class="tiny muted">'+st.reduce((a,s)=>a+s.c,0)+' đơn đang xử lý</span></div><div class="fxsts">'+
   st.map(s=>'<button class="fxst'+(s.c?"":" z")+(s.late?" late":"")+'" data-tab="tong" title="'+esc(s.d||"")+'"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(SICO[s.k]||SICO.kho)+'</svg><span class="n">'+s.c+'</span></span><b>'+esc(s.n)+'</b></button>').join("")+
   '</div><div class="fxbelt"><i></i><i></i><i></i></div></div>'}
 
@@ -368,7 +368,7 @@ function intro(force){
      '<svg x="-16" y="-16" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(SICO[s[1]]||ic[s[1]])+'</svg></g>'+
      '<text class="i-lab" style="--i:'+i+'" y="-48" font-size="16" font-weight="700" text-anchor="middle" fill="#C9D9E6">'+s[0]+'</text></g>').join("")+
    '<g class="i-box"><g transform="translate(122 316)">'+carton(46,32,12)+'</g></g>'+
-   '<text class="i-sub" x="450" y="452" font-size="19" text-anchor="middle" fill="#C9D9E6">Từ PO tới giao hàng · theo quy trình MMHSOP_002</text>'+
+   '<text class="i-sub" x="450" y="452" font-size="19" text-anchor="middle" fill="#C9D9E6">Từ PO tới giao hàng</text>'+
    '</svg>';
   const el=document.createElement("div");el.id="fxintro";el.innerHTML=svg+'<button class="skip" type="button">Bỏ qua</button>';
   const end=()=>{if(!el.isConnected)return;el.classList.add("out");setTimeout(()=>el.remove(),480)};
