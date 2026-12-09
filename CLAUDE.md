@@ -57,3 +57,12 @@ App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiể
   - Đổi motion.* ⇒ tăng `?v=` ở index.html. Cảnh / lời hướng dẫn mới ⇒ thêm vào `SC` + `G` (+ `PHASES` nếu hiện ở thư viện).
   - Lời trên giao diện (người dùng 09/12/2026): ngắn, dùng đúng tên bước như app (Tiếp nhận PO, Kiểm tồn kho, Xác nhận ngày giao, Gửi xác nhận + PI cho NPP, NPP chốt đơn, Lấy hàng, Dán tem, đóng gói, Kiểm, đóng thùng, Xác nhận thanh toán, Thủ tục hải quan, Giao hàng, Xuất HĐ VAT);
     KHÔNG ghi "theo SOP / MMHSOP_002", mã KPI hay câu giải thích dài trên màn hình. Mỗi nhịp ≤ ~6 chữ, mục "Lưu ý" 1 câu.
+
+- **v2.7 (09/12/2026, người dùng: "nhân viên không cần hướng dẫn cách làm; quản lý cần thấy mọi đơn đang ở bước nào, còn bao lâu tới hạn; không dùng chữ kiểu dòng chảy đơn hàng")**:
+  - BỎ: khung hoạt ảnh + "Xem cách làm" trong "Việc của bạn" và thẻ việc kho, nút "Cách làm" (thư viện), băng "Dòng chảy đơn hàng", hình nhỏ trên thẻ Cần làm. `motion.js` vẫn giữ cảnh, màn mở đầu, chuông, hiệu ứng hoàn thành.
+  - Mục `tong` = **Trạng thái** (GĐ / HOD: mục đầu tiên). `vTong` = danh sách: ô lọc (Đang xử lý · Quá hạn · Đến hạn ≤ 1 giờ · Giao hôm nay · Sự cố · Tất cả), "Số đơn theo bước" (12 bước, bấm để lọc `UI.sk`),
+    mỗi đơn 1 dòng `sRow`: đơn · thanh 12 bước `trk` (xong / đang ở bước này / chờ song song / chưa tới) · cảnh 3D CHỈ của bước hiện tại (`FX.scene`, chưa phân việc ⇒ cảnh phân việc) + người làm + **hạn của bước** `dueTag`.
+    Xếp: quá hạn ⇒ sắp hạn ⇒ ngày giao. "Theo chặng" = bảng cũ (`vBoard`, `UI.tv`), "Lịch sử" như cũ.
+  - **Hạn của bước** `stepDue` (dùng chung danh sách, thẻ Cần làm, chuông): PO / Tồn / PI = nhận PO + 180 phút làm việc · Ngày giao = lúc xin + 30 phút làm việc (`workAdd` cộng phút làm việc, cùng khung giờ `workMins`)
+    · Lấy / Dán tem / Kiểm = 13:30 ngày giao · Thanh toán / Hải quan / Giao = 17:00 ngày giao · HĐ VAT = 17:00 ngày đã giao · NPP chốt = không hạn (ghi "Chờ NPP · bao lâu"). Số "Còn …" tự chạy 15 giây / lần (`[data-dat]`).
+    Nhắc: còn 30 phút ⇒ chuông nhẹ + thẻ (1 lần); quá hạn ⇒ `FX.Alarm` kiểu cảnh báo (GĐ / HOD không reo). Thanh chuông nằm dưới thanh trên cùng (không che nút).
