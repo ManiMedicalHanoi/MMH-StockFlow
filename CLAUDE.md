@@ -74,3 +74,10 @@ App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiể
   ⇒ việc kho theo người (định mức · thực tế · nhanh / chậm) ⇒ đơn đã giao gần đây. `vHoSo` = thẻ từng đơn, chip chứng từ từng bước (có · thiếu · chờ), ảnh kho, tìm `#hsQ`, lọc thiếu chứng từ `data-hf="miss"`.
   `vDon` = ô số (cần tôi xử lý · đang xử lý · đã giao · tất cả) + tìm `#donQ` + dòng `sRow` (cùng kiểu Trạng thái). KHÔNG hiện mã KPI (P2-0x) ở bất kỳ chữ nào trên giao diện.
   Lớp bọc Thống kê là `.tkv` (`.tk` đã dùng cho dòng thời gian). Nhãn ngắn (`.tag`, `.chip`, `.sstep`) không xuống dòng; ô vấn đề `.pb` được xuống dòng (chữ sự cố dài).
+- **v3.0 (09/12/2026, người dùng gửi skill mmh-email: "quản lý soạn email yêu cầu hoàn thành / kiểm tra trong bao lâu, tiếng Anh formal, có ảnh chụp giải trình")**: hành trình đơn ▸ nút **Email yêu cầu** `[data-mailo]`
+  (chỉ `emCan()`: admin · gd · hod · ql; không có ở mã đăng nhập kho) ⇒ `mailView` (`UI.mail`): loại yêu cầu Hoàn thành · Kiểm tra · Giải trình (cập nhật + nêu lý do chậm), bước (bước đang chờ + song song), gửi tới (người đang làm bước / người phụ trách vai trò),
+  CC, lời chào ("Dear <tên không dấu> san,"), hạn (hạn của bước · 30 / 60 / 120 phút làm việc · 17:00 hôm nay · 12:00 ngày làm việc kế · tự chọn), ghi thêm, người gửi + chức danh (nhớ `sf_mail_sig`).
+  Thư theo khung skill mmh-email (`emBuild`: Aptos 11 pt, 700 px, mục CHỮ HOA đánh số, bảng viền #BFBFBF, ≤ 2 chỗ in đậm): câu mở = việc cần + hạn + bối cảnh trễ · 1 Order status (ô số + ảnh) · bảng thông tin · Open issues · Requested action (Action · Owner · Due) · Documents on file (link Drive) · Best regards.
+  Ảnh `emSnap` = canvas 640 px × 2 vẽ lại thẻ đơn (thanh bước, khoanh đỏ bước đang chờ + ô hạn, vấn đề). Tên bước / vấn đề tiếng Anh: `EM_STEP`, `EM_ISS`, `emIssues` (bước / vấn đề mới ⇒ thêm bản tiếng Anh).
+  Không tự gửi: **Tải .eml** (`emEml`, MIME tự dựng, ảnh `cid:status@mmh`, X-Unsent ⇒ Outlook mở thành thư nháp) · **Chép thư** (ClipboardItem text/html, ảnh data URI) · **Mở Gmail** (chép + mở thư mới có tiêu đề).
+  App không giữ email nhân sự ⇒ To / CC chỉ có tên, người gửi tự điền địa chỉ.

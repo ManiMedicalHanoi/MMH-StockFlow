@@ -418,7 +418,7 @@ body.wide #main{max-width:none}
 .issbox .btn,.issbox select{white-space:nowrap}.issbox{background:#FFF4F1;border:1px solid #F0B9AC;border-radius:10px;padding:10px 12px;margin:10px 14px}
 .mine .issbox{margin:10px 0 0}
 @media (max-width:900px){.jgrid{grid-template-columns:1fr}.rn{width:86px}.rn .tiny{max-width:84px}.rpar{padding-left:20px}}
-@media (max-width:760px){.tl-r{grid-template-columns:104px 600px;gap:8px}.tl-n .tiny{font-size:11px}.tl{padding:8px}.ofull{padding:0 12px}.oh{gap:8px}.oh .num{display:none}.oh .btn.sm{display:none}
+@media (max-width:760px){.tl-r{grid-template-columns:104px 600px;gap:8px}.tl-n .tiny{font-size:11px}.tl{padding:8px}.ofull{padding:0 12px}.oh{gap:8px}.oh .num{display:none}.oh .btn.sm:not([data-mailo]){display:none}.oh [data-mailo]{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;flex:none}
   .rail{padding:12px 6px 10px}.rn{width:auto;flex:0 0 56px;gap:2px}.rc{width:30px;height:30px;border-width:2px}.rn b{font-size:11.5px;line-height:1.2}.rn .tiny{display:none}.rn.s-act .tiny{display:block;font-size:11px;max-width:70px}
   .rl{margin-top:13px;min-width:6px}.rpar{padding-left:0;justify-content:center;margin-top:10px}.rbr,.rbr2{display:none}.rpar .rn{flex-direction:row;gap:6px;flex:0 0 auto}.rpar .rn .rc{width:24px;height:24px}.rpar .rn .tiny{display:block;max-width:none}.rpn{display:none}}
 .ov.full .sheet::before{display:none}
@@ -643,6 +643,23 @@ button.tk-r:hover{background:#FAFCFE}
 }
 .sgc .sgt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
+<style id="v30-css">
+.ov.mailov{z-index:50;top:0}
+.mlw{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:16px;padding:12px 16px;align-items:start}
+.mlf{background:#fff;border:1px solid var(--rule);border-radius:var(--r2);padding:12px 14px;position:sticky;top:8px}
+.mlf .f{margin-top:10px}.mlf textarea.in{min-height:72px;resize:vertical;font:inherit}
+.mlty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mlt{border:1px solid var(--rule);background:#fff;border-radius:10px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:2px;cursor:pointer;font:inherit;color:var(--txt)}
+.mlt b{font-size:13px;line-height:1.25;color:var(--ink)}.mlt span{font-size:11.5px;color:#6B7B88;line-height:1.3}
+.mlt.on{border-color:var(--ink);background:#EEF3F7;box-shadow:inset 0 0 0 1px var(--ink)}
+.mlg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mlck{display:grid;gap:6px;margin-top:12px;font-size:13px}.mlck label{display:flex;gap:8px;align-items:center}
+.mlact{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:14px}.mlact .btn{justify-content:center;padding-left:8px;padding-right:8px;white-space:nowrap}
+.mlp{background:#fff;border:1px solid var(--rule);border-radius:var(--r2);overflow:hidden}
+.mlph{padding:8px 12px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:2px;background:#FAFBFC}
+.mlp iframe{width:100%;border:0;min-height:700px;display:block;background:#fff}
+@media (max-width:860px){.mlw{grid-template-columns:minmax(0,1fr);padding:10px}.mlf{position:static}.mlg2{grid-template-columns:minmax(0,1fr)}.mlbt{display:none}.mlact{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -653,7 +670,7 @@ button.tk-r:hover{background:#FAFCFE}
 /* MMH StockFlow v2.0 (07/12/2026) — bản thử, kho riêng MMH-StockFlow. Máy chủ: Training Hub ▸ RH_StockFlow.gs (action sf*). Dữ liệu thử riêng, không đụng file thật. */
 (function(){
 "use strict";
-const VERSION="2.9";
+const VERSION="3.0";
 const FX=window.FX||null;  /* v2.6: lớp hoạt ảnh motion.js (cảnh 3D từng bước, Cách làm, chuông reo) */
 const API="https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
 const VAPID="BI6HyiX5a_bjysyRhpTXX02o0AWqCxtMVGcr3LKhxJUvRStnbGEM_-PYlSwUYMpcnlr8xWxh_MbhZcZ6_5Btnlw";
@@ -1609,7 +1626,7 @@ function bigRail(o,I){
 function vOrder(o){
   const I=oInfo(o),ss=stepsOf(o);
   const head='<div class="oh"><button class="btn sm" data-close>‹ Quay lại</button><div style="flex:1;min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="tem" style="font-size:18px">'+esc(o.code)+'</span><b style="color:var(--ink);font-size:18px">'+esc(o.npp)+'</b>'+(o.export?'<span class="tag t-info">Xuất khẩu</span>':"")+(I.delivered?'<span class="tag t-ok">Đã giao</span>':I.late?'<span class="tag t-bad">Trễ hạn</span>':"")+'</div>'+
-   '<div class="small muted" style="margin-top:2px">PO '+esc(o.po||"—")+' · '+cartons(o).length+' thùng · '+(o.lines||[]).length+' mã hàng · NPP muốn nhận '+(o.wish?esc(o.wish.slice(8)+"/"+o.wish.slice(5,7)):"—")+' · ngày giao '+(o.due?'<b>'+esc(o.due.slice(8)+"/"+o.due.slice(5,7))+'</b>':"chưa xác nhận")+'</div></div><b class="num" style="font-size:22px;color:var(--ok)">'+I.pct+'%</b><button class="x" data-close aria-label="Đóng">✕</button></div>';
+   '<div class="small muted" style="margin-top:2px">PO '+esc(o.po||"—")+' · '+cartons(o).length+' thùng · '+(o.lines||[]).length+' mã hàng · NPP muốn nhận '+(o.wish?esc(o.wish.slice(8)+"/"+o.wish.slice(5,7)):"—")+' · ngày giao '+(o.due?'<b>'+esc(o.due.slice(8)+"/"+o.due.slice(5,7))+'</b>':"chưa xác nhận")+'</div></div>'+(emCan()?'<button class="btn sm" data-mailo="'+esc(o.id)+'" title="Soạn email yêu cầu (tiếng Anh)">'+ico("mail",16)+'<span class="mlbt">Email yêu cầu</span></button>':"")+'<b class="num" style="font-size:22px;color:var(--ok)">'+I.pct+'%</b><button class="x" data-close aria-label="Đóng">✕</button></div>';
   const acts0=actPanels(o,I),iss=issueBox(o),issMine=oTasks(o).some(t=>t.st==="issue"&&t.issue&&((t.issue.st==="open"&&(P.role==="ql"||P.role==="admin"))||(t.issue.st==="npp"&&(P.role==="ss"||P.role==="admin"))));
   const acts=(issMine?iss:"")+acts0;
   const body=PH.map(p=>{const s=phState(o,I,p),ks=s.ks;if(!ks.length)return "";
@@ -2407,11 +2424,12 @@ function renderOv(){
   if(renderOv.busy){setTimeout(renderOv,0);return}
   const box=$("#ovs");let h="";
   /* giữ chữ đang gõ trong khung thao tác khi vẽ lại (vd. vừa tải ảnh lên) */
-  const keep={},kOrd=UI.ord;$$("#ovs .sheet input.in").forEach(i=>{if(i.id&&i.type!=="file")keep[i.id]=i.value});
+  const keep={},kOrd=UI.ord;$$("#ovs .sheet input.in").forEach(i=>{if(i.id&&i.type!=="file"&&!/^ml/.test(i.id))keep[i.id]=i.value});
   const restore=()=>{if(UI.ord!==kOrd)return;Object.keys(keep).forEach(id=>{const e=document.getElementById(id);if(e&&e.type!=="file"&&keep[id]!=="")e.value=keep[id]})};
   if(UI.urg&&P.role==="nv")h+=urgentView();
   if(UI.create)h+='<div class="ov" data-ovbg><div class="sheet" role="dialog" aria-modal="true" aria-label="Tạo đơn">'+vCreate()+'</div></div>';
   else if(UI.ord){const o=D.orders.find(x=>x.id===UI.ord);if(o)h+='<div class="ov full"><div class="sheet" role="dialog" aria-modal="true" aria-label="Hành trình đơn">'+vOrder(o)+'</div></div>';else UI.ord=null}
+  if(UI.mail&&UI.ord)h+=mailView();else UI.mail=null;
   if(UI.role)h+='<div class="ov" data-ovbg><div class="sheet" role="dialog" aria-modal="true" aria-label="Tài khoản">'+acctView()+'</div></div>';
   if(UI.issue)h+='<div class="ov" data-ovbg><div class="sheet" role="dialog" aria-modal="true" aria-label="Báo sự cố">'+issueView()+'</div></div>';
   if(UI.more)h+='<div class="ov" data-ovbg><div class="sheet" role="dialog" aria-modal="true" aria-label="Thêm"><div class="shh"><h3>Thêm</h3><button class="x" data-close aria-label="Đóng">✕</button></div><div style="display:grid;gap:8px">'+tabsFor().slice(4).map(k=>'<button class="btn" data-mtab="'+k+'" style="justify-content:flex-start">'+ico(TABN[k][1])+TABN[k][0]+'</button>').join("")+'</div></div></div>';
@@ -2565,6 +2583,7 @@ function movePlan(i,who){const R=UI.plan;if(!R||!R.news[i])return;const n=R.news
   if(!s||!canDo(s,n.stage)){toast("Không giao được",who+" không nhận công đoạn "+STAGE_TXT[n.stage]+".");return}
   if(n.who===who)return;if(n.pair===who)n.pair=n.who;n.who=who;n.off=false;render();toast("Đã chuyển cho "+who,n.o.code+" · "+STAGE_TXT[n.stage]+" · "+dur(n.plan),"ok")}
 function wireOv(){
+  $$("#ovs [data-mailo]").forEach(b=>b.onclick=()=>{const o=D.orders.find(x=>x.id===b.dataset.mailo);if(o){UI.mail=emNew(o);renderOv()}});wireMail();
   $$("#ovs [data-close]").forEach(b=>b.onclick=closeOv);
   $$("#ovs [data-ovbg]").forEach(b=>b.addEventListener("click",e=>{if(e.target===b&&!b.dataset.tutbg)closeOv()}));
   $$("#ovs [data-tutclose]").forEach(b=>b.onclick=()=>{P.tutOpen=0;saveP();renderOv()});
@@ -2702,6 +2721,189 @@ async function seed(silent){
     if(!d.ok)throw new Error(d.error);P.tut="";saveP();D.ver=-1;const b=await apiGet("sfBoot");applyBoot(b);render();if(!silent)toast("Đã tạo lại dữ liệu mẫu",d.n+" bản ghi","ok")}
   catch(e){toast("Chưa tạo được dữ liệu mẫu",e.message||String(e))}
 }
+
+/* ===== v3.0 · Email yêu cầu (quản lý): thư tiếng Anh trang trọng theo mẫu MMH (skill mmh-email) — hoàn thành / kiểm tra / cập nhật một bước của đơn,
+   kèm ảnh trạng thái đơn khoanh đỏ bước đang chờ + hạn, danh sách việc, chứng từ đã lưu. Không tự gửi: tải .eml (Outlook mở thành thư nháp) hoặc chép rồi dán vào Gmail. ===== */
+const EM_STEP={po:"Receive PO",ton:"Check stock",ngay:"Confirm delivery date",pi:"Send order confirmation and PI to the distributor",chot:"Distributor order confirmation",lay:"Picking",tem:"Labelling and packing",kiem:"Inspection and carton closing",tt:"Payment confirmation",hq:"Customs clearance",giao:"Delivery",vat:"VAT invoice"};
+const EM_SHORT={po:"PO",ton:"Stock",ngay:"Date",pi:"PI",chot:"Confirm",lay:"Pick",tem:"Label",kiem:"Inspect",tt:"Payment",hq:"Customs",giao:"Delivery",vat:"VAT"};
+const EM_ISS={"Thiếu hàng":"Shortage","Sai lô hoặc hạn dùng":"Wrong lot or expiry date","Hàng lỗi, móp, hỏng":"Damaged goods","Thiếu tem, vật tư đóng gói":"Missing labels or packing materials","Khác":"Other"};
+const EM_MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const EM_DAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const emN=(n,w)=>n+" "+w+(n===1?"":"s");
+const emAsc=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D");
+/* người theo vai (tên tiếng Anh không dấu, chức danh tiếng Anh) */
+const EM_PPL={ss:["Dam Viet","Sales Support"],ql:["Dam Ha","Warehouse Manager"],kt:["Mai","Accountant"],xnk:["Import–Export team","Import and Export"],hod:["Hoa","Back Office Manager"],gd:["Nguyen Ha","General Director"]};
+const EM_TITLE={admin:"Product Team Leader",gd:"General Director",hod:"Back Office Manager",ql:"Warehouse Manager",ss:"Sales Support",kt:"Accountant",xnk:"Import and Export"};
+const EM_VN2={"Đàm Việt":"ss","Đàm Hà":"ql","Kế toán":"kt","XNK":"xnk"};
+function emCan(){return !CODE()&&(isMgr()||P.role==="ql")}
+function emPerson(n){const r=EM_VN2[n];if(r)return{n:EM_PPL[r][0],t:EM_PPL[r][1],role:r};return{n:emAsc(n),t:"Warehouse staff",role:"nv"}}
+function emDate(t,wd){const d=new Date(t);return (wd?EM_DAY[d.getDay()]+", ":"")+d.getDate()+" "+EM_MON[d.getMonth()]+" "+d.getFullYear()}
+function emAt(t){const d=new Date(t),td=dkey(),k=dkey(t),tm=dkey(now()+864e5);return hhmm(t)+" "+(k===td?"today ("+emDate(t)+")":k===tm?"tomorrow ("+emDate(t)+")":"on "+emDate(t,1))}
+function emShort(t){const d=new Date(t);return hhmm(t)+", "+d.getDate()+" "+EM_MON[d.getMonth()].slice(0,3)}
+function emDur(m){m=Math.abs(Math.round(m));if(m<60)return m+" min";if(m<1440){const h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+r+" min":"")}const d=Math.round(m/1440);return d+" day"+(d>1?"s":"")}
+function emDue(o){return o.due?emDate(dayAt(o.due,0)):"not confirmed yet"}
+/* các bước còn mở của đơn (bước đang chờ đầu tiên + song song + bước đang làm khác) */
+function emSteps(o,I){const ss=stepsOf(o),{k,par}=stNow(o,I),out=[];if(k)out.push(k);if(par)out.push(par);ss.forEach(s=>{const x=I.st[s.k];if((x.st==="wait"||x.st==="act")&&!out.includes(s.k)&&s.k!=="chot")out.push(s.k)});return out}
+function emRcpt(o,k){const h=holder(o,k).filter(Boolean),L=[];h.forEach(n=>L.push(n));const lane=SK[k].lane;
+  if(lane==="kho")L.push("Đàm Hà");else if(k==="chot")L.push("Đàm Việt");
+  ["Đàm Việt","Đàm Hà","Kế toán","XNK"].forEach(n=>{if(!L.includes(n))L.push(n)});
+  D.staff.filter(s=>s.active!==false).forEach(s=>{if(!L.includes(s.name))L.push(s.name)});
+  return L.filter(n=>n!==o.npp)}
+function emDlOpts(o,I,k){const d=stepDue(o,I,k),t=now(),L=[];
+  if(d&&!d.wait&&d.at>t+10*MIN)L.push(["step","Step deadline · "+hhmm(d.at)+" "+ddmm(d.at),d.at]);
+  L.push(["30","Within 30 working minutes",workAdd(t,30)],["60","Within 1 working hour",workAdd(t,60)],["120","Within 2 working hours",workAdd(t,120)]);
+  const eod=dayAt(dkey(),17*60);if(eod>t+20*MIN)L.push(["eod","By 17:00 today",eod]);
+  let nx=t+864e5;while(!isWorkDay(dkey(nx)))nx+=864e5;L.push(["tmr","By 12:00 next working day",dayAt(dkey(nx),12*60)]);
+  L.push(["c","Choose date and time",0]);return L}
+function emIssues(o,I){const out=[],{k}=stNow(o,I),d=stepDue(o,I,k),Lm=dueLeft(d);
+  oTasks(o).filter(t=>t.st==="issue"&&t.issue).forEach(t=>out.push(["bad","Issue reported by "+emAsc(t.who)+" at "+EM_STEP[STAGE_K[t.stage]].toLowerCase()+": "+(EM_ISS[t.issue.type]||emAsc(t.issue.type))+(t.issue.note?" (note: “"+t.issue.note+"”)":"")+(t.issue.st==="npp"?". Waiting for the distributor’s decision.":".")]));
+  if(Lm!=null&&Lm<0)out.push(["bad",EM_STEP[k]+" is overdue by "+emDur(Lm)+" (deadline "+emShort(d.at)+")."]);
+  else if(I.late)out.push(["bad","The agreed delivery date ("+emDue(o)+") has passed and the order has not been delivered."]);
+  if(I.payBlock)out.push(["bad","Cartons are closed, but payment is not complete. The order cannot be delivered yet."]);
+  else if(I.st.tt.st==="wait"&&paidSum(o)>0&&o.amount)out.push(["warn","Payment outstanding: "+vnd(o.amount-paidSum(o))+" VND."]);
+  if(k&&SK[k].pk!=null&&!stageInfo(o,SK[k].pk).ts.length)out.push(["warn",EM_STEP[k]+" has not been assigned to warehouse staff yet."]);
+  const ton=stp(o,"ton");if(ton.done&&ton.ok===0&&!I.delivered)out.push(["warn","Stock shortage"+(ton.note?" (note: “"+ton.note+"”)":"")+"."]);
+  if(k==="chot"){const pa=stp(o,"pi").at;if(pa&&workMins(pa,now())>120)out.push(["warn","The distributor has not confirmed the order "+emDur(workMins(pa,now()))+" (working time) after the PI was sent."])}
+  return out}
+function emNew(o){const I=oInfo(o),ks=emSteps(o,I),k=ks[0]||"vat",R=emRcpt(o,k),p=emPerson(R[0]||"Đàm Hà");
+  let sig={};try{sig=JSON.parse(localStorage.getItem("sf_mail_sig")||"{}")}catch(e){}
+  const dl=emDlOpts(o,I,k),d=stepDue(o,I,k),late=d&&!d.wait&&dueLeft(d)<0;
+  const M={oid:o.id,k,type:late?"update":"complete",to:R[0]||"Đàm Hà",greet:"Dear "+p.n+" san,",cc:"",dl:dl[0][0],dlc:"",note:"",img:1,docs:1,sigN:sig.n||emAsc(myName()),sigT:sig.t||EM_TITLE[P.role]||""};
+  M.cc=emCcDef(M,p);return M}
+function emCcDef(M,p){const c=[];if(p.role==="nv")c.push("Dam Ha");if(P.role!=="hod"&&p.role!=="hod")c.push("Hoa");return c.join(", ")}
+function emDlAt(M,o,I){if(M.dl==="c"){if(!M.dlc)return 0;const[a,b]=M.dlc.split("T");return dayAt(a,(+b.slice(0,2))*60+(+b.slice(3,5)))}const x=emDlOpts(o,I,M.k).find(v=>v[0]===M.dl);return x?x[2]:0}
+
+/* ---- ảnh trạng thái đơn (canvas, khung 640 px × 2) ---- */
+function emSnap(o,I,M){
+  const ss=stepsOf(o),k=M.k,cur=ss.findIndex(s=>s.k===k),iss=emIssues(o,I).slice(0,3),d=stepDue(o,I,k),Lm=dueLeft(d);
+  const W=640,H=(iss.length?272+iss.length*24:250)+28,S=2,c=document.createElement("canvas");c.width=W*S;c.height=H*S;const g=c.getContext("2d");g.scale(S,S);
+  const F="Aptos,'Segoe UI',Arial,sans-serif",rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  const T=(t,x,y,sz,col,wt,al)=>{g.font=(wt||400)+" "+sz+"px "+F;g.fillStyle=col||"#1F2D38";g.textAlign=al||"left";g.textBaseline="alphabetic";g.fillText(t,x,y);return g.measureText(t).width};
+  const fit=(t,w,sz,wt)=>{g.font=(wt||400)+" "+sz+"px "+F;if(g.measureText(t).width<=w)return t;while(t.length>4&&g.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
+  g.fillStyle="#F4F7FA";g.fillRect(0,0,W,H);rr(8,8,W-16,H-16,12);g.fillStyle="#fff";g.fill();g.strokeStyle="#D5DEE6";g.lineWidth=1;g.stroke();
+  /* đầu thẻ */
+  g.font="800 17px "+F;const cw=g.measureText(o.code).width+18;rr(24,24,cw,30,6);g.strokeStyle="#2C4A5E";g.lineWidth=2;g.stroke();T(o.code,24+cw/2,45,17,"#2C4A5E",800,"center");
+  T(fit(o.npp,300,17,700),24+cw+12,45,17,"#2C4A5E",700);T(I.pct+"%",W-26,46,22,"#1E7A52",800,"right");
+  T(fit("PO "+(o.po||"–")+" · "+emN((o.lines||[]).length,"item")+" · "+emN(cartons(o).length,"carton")+" · delivery "+(o.due?emDate(dayAt(o.due,0)):"not confirmed")+(o.export?" · export":""),W-60,13),24,74,13,"#5B6B78");
+  /* thanh bước */
+  const x0=48,x1=W-48,step=(x1-x0)/(ss.length-1),y=118;
+  g.strokeStyle="#DCE4EA";g.lineWidth=4;g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();
+  if(cur>0){g.strokeStyle="#2E9E6B";g.beginPath();g.moveTo(x0,y);g.lineTo(x0+step*Math.min(cur,ss.length-1),y);g.stroke()}
+  ss.forEach((s,i)=>{const x=x0+step*i,st=I.st[s.k].st,isC=i===cur;
+    g.beginPath();g.arc(x,y,isC?12:10,0,7);
+    if(st==="done"&&!isC){g.fillStyle="#2E9E6B";g.fill();g.strokeStyle="#fff";g.lineWidth=2.2;g.beginPath();g.moveTo(x-4.5,y);g.lineTo(x-1,y+3.5);g.lineTo(x+5,y-3.5);g.stroke()}
+    else if(isC){g.fillStyle="#fff";g.fill();g.strokeStyle="#2C4A5E";g.lineWidth=3;g.stroke();g.beginPath();g.arc(x,y,5,0,7);g.fillStyle="#2C4A5E";g.fill()}
+    else{g.fillStyle="#fff";g.fill();g.strokeStyle=(st==="wait"||st==="act")?"#D9A21B":"#C4CFD8";g.lineWidth=2.2;g.stroke()}
+    T(EM_SHORT[s.k],x,y+28,10.5,isC?"#1F2D38":"#6B7B88",isC?700:400,"center")});
+  /* khoanh đỏ bước đang chờ */
+  const red=(x,y,w,h)=>{rr(x,y,w,h,7);g.strokeStyle="#E02020";g.lineWidth=2.6;g.stroke()};
+  if(cur>=0){const cx=x0+step*cur;red(cx-28,y-22,56,58)}
+  /* bước hiện tại + hạn */
+  const by=180;T("CURRENT STEP · "+(cur+1)+" OF "+ss.length,24,by,10.5,"#6B7B88",700);
+  T(fit(EM_STEP[k]||"",360,18,800),24,by+24,18,"#1F2D38",800);
+  const who=holder(o,k).filter(Boolean).map(n=>emPerson(n).n).join(", ")||(SK[k].pk!=null?"not assigned yet":"–");
+  T(fit("Responsible: "+who,360,13),24,by+46,13,"#3E4E5B");
+  if(d&&!d.wait){const late=Lm<0,txt=(late?"Overdue "+emDur(Lm):"Due in "+emDur(Lm)),sub="Deadline "+emShort(d.at);
+    g.font="800 15px "+F;const w1=Math.max(g.measureText(txt).width,(g.font="400 12px "+F,g.measureText(sub).width))+28,bx=W-24-w1;
+    rr(bx,by-16,w1,54,9);g.fillStyle=late?"#FBE3E0":Lm<=60?"#FFF1D6":"#E6F4EC";g.fill();T(txt,bx+14,by+6,15,late?"#A8433F":Lm<=60?"#9A5B00":"#1E6B3A",800);T(sub,bx+14,by+26,12,"#5B6B78");red(bx-5,by-21,w1+10,64)}
+  else if(d&&d.wait){T("Waiting for the distributor since "+emShort(d.since),W-24,by+6,13,"#5B6B78",400,"right")}
+  /* vấn đề */
+  if(iss.length){let iy=by+80;g.strokeStyle="#E6EBF0";g.lineWidth=1;g.beginPath();g.moveTo(24,iy-18);g.lineTo(W-24,iy-18);g.stroke();T("OPEN ISSUES",24,iy,10.5,"#6B7B88",700);
+    iss.forEach(([c,t],i)=>{const yy=iy+22+i*24;g.beginPath();g.arc(30,yy-4,4,0,7);g.fillStyle=c==="bad"?"#C0392B":"#D9A21B";g.fill();T(fit(t,W-70,13),42,yy,13,"#2B3A46")})}
+  T("StockFlow · "+hhmm(now())+", "+emDate(now()),W-24,H-20,10.5,"#8B99A5",400,"right");
+  return c.toDataURL("image/png");
+}
+
+/* ---- dựng thư (khối theo skill mmh-email: khung 700 px, Aptos 11 pt, mục CHỮ HOA đánh số, bảng viền #BFBFBF) ---- */
+const EMF="font-family:Aptos,'Segoe UI',Arial,sans-serif",EML="#BFBFBF",EMHB="#E7E6E6",EMSB="#F2F2F2",EMHL="#FFF2CC",EMMU="#595959",EMTN={ok:"#1E6B3A",warn:"#B54708",bad:"#A8433F"};
+function emIn(s){let t=esc(s);t=t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2" style="color:#1F5E8C;">$1</a>').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/==(.+?)==/g,'<span style="background:'+EMHL+';padding:0 2px;">$1</span>').replace(/\{(ok|warn|bad):(.+?)\}/g,(m,a,b)=>'<span style="color:'+EMTN[a]+';">'+b+'</span>');return t.replace(/\n/g,"<br>")}
+const emP=(h,m,x)=>'<p style="margin:'+(m||"0 0 12px 0")+';'+(x||"")+'">'+h+'</p>';
+function emTable(head,rows,o){o=o||{};const w=o.w||[],num=o.num||[],cell=EMF+";font-size:10pt;color:#000;border:1px solid "+EML+";padding:5px 8px;line-height:1.4;vertical-align:top;",hc=EMF+";font-size:9pt;color:#000;background:"+EMHB+";border:1px solid "+EML+";padding:5px 8px;font-weight:bold;text-transform:uppercase;vertical-align:bottom;";
+  return '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;width:100%;margin:2px 0 12px 0;">'+(head?'<tr>'+head.map((c,j)=>'<th style="'+hc+'text-align:'+(num.includes(j)?"right":"left")+';'+(w[j]?"width:"+w[j]+";":"")+'">'+emIn(c)+'</th>').join("")+'</tr>':"")+
+   rows.map((r,i)=>'<tr>'+r.map((c,j)=>'<td style="'+cell+(num.includes(j)?"text-align:right;white-space:nowrap;":"")+(o.first&&j===0?"background:"+EMSB+";width:"+(w[0]||"30%")+";":"")+((o.hl||[]).includes(i)?"background:"+EMHL+";":"")+'">'+(o.raw&&o.raw.includes(j)?c:emIn(c))+'</td>').join("")+'</tr>').join("")+'</table>'}
+function emStats(L){const wd=Math.floor(100/L.length)+"%";return '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:separate;border-spacing:6px 0;width:100%;margin:0 0 12px 0;"><tr>'+L.map(([v,l,dl,tn])=>'<td style="width:'+wd+';border:1px solid '+EML+';padding:8px 10px;vertical-align:top;"><div style="'+EMF+';font-size:17pt;line-height:1.2;color:#000;">'+emIn(v)+'</div><div style="'+EMF+';font-size:9pt;color:'+EMMU+';margin-top:2px;">'+emIn(l)+'</div>'+(dl?'<div style="'+EMF+';font-size:9pt;color:'+(EMTN[tn]||EMMU)+';margin-top:2px;">'+emIn(dl)+'</div>':"")+'</td>').join("")+'</tr></table>'}
+function emUl(L){return '<ul type="square" style="margin:0 0 12px 0;padding-left:22px;">'+L.map(x=>'<li style="margin:0 0 4px 0;">'+emIn(x)+'</li>').join("")+'</ul>'}
+function emBuild(M){
+  const o=D.orders.find(x=>x.id===M.oid);if(!o)return null;const I=oInfo(o),k=M.k,ss=stepsOf(o),idx=ss.findIndex(s=>s.k===k)+1,d=stepDue(o,I,k),Lm=dueLeft(d),at=emDlAt(M,o,I);
+  const sn=EM_STEP[k],p=emPerson(M.to),dlT=at?emAt(at):"[deadline]",dlS=at?emShort(at):"",ord=o.code+" ("+o.npp+")";
+  const TY={complete:"Request to complete",check:"Request to check",update:"Request for status update"}[M.type];
+  const subject="[MMH Back Office] Order "+o.code+" ("+o.npp+") – "+TY+": "+sn+(dlS?" by "+dlS:"");
+  let n=0;const H=t=>emP(++n+". "+t.toUpperCase(),"18px 0 6px 0","font-weight:bold;");
+  const lead={complete:"I would like to ask you to complete **"+sn+"** for order "+ord+" by **"+dlT+"**.",
+    check:"I would like to ask you to check **"+sn+"** for order "+ord+" and confirm the result by **"+dlT+"**.",
+    update:"Could you please update the status of **"+sn+"** for order "+ord+" and explain the reason for the delay by **"+dlT+"**?"}[M.type];
+  let ctx="";if(d&&!d.wait)ctx=Lm<0?"This step has been overdue since "+hhmm(d.at)+" on "+emDate(d.at)+" ("+emDur(Lm)+(d.wk?" of working time":"")+"). ":"The current step deadline is "+emShort(d.at)+". ";
+  else if(d&&d.wait)ctx="We have been waiting for the distributor since "+emShort(d.since)+". ";
+  ctx+=o.due?(I.late?"The agreed delivery date, "+emDue(o)+", has already passed.":"The agreed delivery date is "+emDue(o)+"."):"The delivery date has not been confirmed yet.";
+  const iss=emIssues(o,I),files=[];ss.forEach(s=>(stp(o,s.k).files||[]).forEach(f=>files.push([s,f])));
+  const who=holder(o,k).filter(Boolean).map(x=>emPerson(x).n).join(", ")||(SK[k].pk!=null?"Not assigned yet":"–");
+  let b=emP(emIn(M.greet))+emP(emIn(lead+" "+ctx));
+  if(M.note.trim())b+=emP(emIn(M.note.trim()));
+  b+=H("Order status");
+  b+=emStats([[idx+"/"+ss.length,"Current step"],[d&&!d.wait?emShort(d.at):"–","Step deadline",d&&!d.wait?(Lm<0?"Overdue "+emDur(Lm):"Due in "+emDur(Lm)):"",d&&!d.wait?(Lm<0?"bad":Lm<=60?"warn":"ok"):""],[o.due?emShort(dayAt(o.due,17*60)).split(", ")[1]:"–","Delivery date"],[I.pct+"%","Order progress"]]);
+  if(M.img)b+=emP("The snapshot below is taken from StockFlow; the current step and its deadline are marked in red.")+'<div style="margin:6px 0 14px 0;"><img src="cid:status@mmh" width="640" alt="Order status in StockFlow" style="display:block;width:100%;max-width:640px;height:auto;border:1px solid '+EML+';"></div>';
+  b+=emTable(null,[["Order",o.code+(o.export?" (export)":"")],["Distributor",o.npp],["PO number",o.po||"–"],["Items",emN((o.lines||[]).length,"item")+" in "+emN(cartons(o).length,"carton")],["Current step",sn],["Responsible",who],["Step deadline",d&&!d.wait?emShort(d.at)+(Lm<0?" · {bad:overdue "+emDur(Lm)+"}":""):"–"],["Delivery date",o.due?emDue(o):"Not confirmed yet"]].concat(o.amount?[["Payment",paidSum(o)>=o.amount?"Fully received ("+vnd(o.amount)+" VND)":vnd(paidSum(o))+" of "+vnd(o.amount)+" VND received"]]:[]),{first:true,w:["30%"]});
+  if(iss.length){b+=H("Open issues");b+=emUl(iss.map(([c,t])=>"{"+c+":"+t+"}"))}
+  b+=H("Requested action");
+  const A={complete:[["Complete "+sn.toLowerCase()+" and update the status in StockFlow",p.n,dlS||"–"]],check:[["Check "+sn.toLowerCase()+" and reply with the result",p.n,dlS||"–"]],update:[["Update the status of "+sn.toLowerCase()+" in StockFlow",p.n,dlS||"–"],["Reply with the reason for the delay and the expected completion time",p.n,dlS||"–"]]}[M.type].slice();
+  if(iss.some(x=>x[0]==="bad")&&M.type!=="update")A.push(["Inform me immediately if the issue may affect the delivery date",p.n,"As soon as known"]);
+  b+=emTable(["Action","Owner","Due"],A,{w:["58%","22%","20%"]});
+  if(M.docs&&(files.length||o.folder)){b+=H("Documents on file");if(files.length)b+=emTable(["Step","Document","Uploaded"],files.slice(0,10).map(([s,f])=>[EM_STEP[s.k],f.url?"["+f.name+"]("+f.url+")":f.name,f.at?emShort(f.at):"–"]),{w:["32%","46%","22%"]});if(o.folder)b+=emP(emIn("All documents of this order: [order folder on Google Drive]("+o.folder+")."))}
+  b+=emP(emIn("Please reply to this email once it is done."));
+  b+=emP("Best regards,","16px 0 0 0")+emP("<b>"+esc(M.sigN||"")+"</b>"+(M.sigT?"<br>"+esc(M.sigT):"")+"<br>MANI Medical Hanoi Co., Ltd.","8px 0 0 0");
+  const html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(subject)+'</title></head><body style="margin:0;padding:0;background:#ffffff;"><div style="max-width:700px;margin:0 auto;padding:16px 12px;'+EMF+';font-size:11pt;line-height:1.5;color:#000;">'+b+'</div></body></html>';
+  const ccL=M.cc.split(",").map(s=>s.trim()).filter(Boolean);
+  return{subject,html,to:p.n,cc:ccL.join(", "),img:M.img?emSnap(o,I,M):""}}
+function emPlain(html){return html.replace(/<(br|\/p|\/li|\/tr)[^>]*>/g,"\n").replace(/<li[^>]*>/g,"- ").replace(/<\/t[dh]>/g," | ").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\n{3,}/g,"\n\n").trim()}
+const emB64=s=>{const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
+const emWrap=s=>s.replace(/.{1,76}/g,"$&\r\n");
+function emEml(E){const R="=_R"+uid("b"),A="=_A"+uid("b"),hd=s=>"=?UTF-8?B?"+emB64(s)+"?=";
+  let m="MIME-Version: 1.0\r\nX-Unsent: 1\r\nSubject: "+hd(E.subject)+"\r\nContent-Type: multipart/related; boundary=\""+R+"\"\r\n\r\n--"+R+"\r\nContent-Type: multipart/alternative; boundary=\""+A+"\"\r\n\r\n";
+  m+="--"+A+"\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"+emWrap(emB64(emPlain(E.html)))+"--"+A+"\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"+emWrap(emB64(E.html))+"--"+A+"--\r\n";
+  if(E.img)m+="--"+R+"\r\nContent-Type: image/png; name=\"order-status.png\"\r\nContent-ID: <status@mmh>\r\nContent-Disposition: inline; filename=\"order-status.png\"\r\nContent-Transfer-Encoding: base64\r\n\r\n"+emWrap(E.img.split(",")[1]);
+  return m+"--"+R+"--\r\n"}
+function emPreviewHtml(E){return E.html.replace("cid:status@mmh",E.img||"")}
+
+/* ---- khung soạn ---- */
+function mailView(){
+  const M=UI.mail,o=D.orders.find(x=>x.id===M.oid);if(!o)return "";const I=oInfo(o),ks=emSteps(o,I);if(!ks.includes(M.k))ks.unshift(M.k);
+  const R=emRcpt(o,M.k),dl=emDlOpts(o,I,M.k);if(!dl.some(x=>x[0]===M.dl))M.dl=dl[0][0];
+  const TYP=[["complete","Hoàn thành","Làm xong bước trước hạn"],["check","Kiểm tra","Kiểm tra, trả lời kết quả"],["update","Giải trình","Cập nhật, nêu lý do chậm"]];
+  return '<div class="ov full mailov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Soạn email yêu cầu"><div class="oh"><button class="btn sm" data-mclose>‹ Quay lại</button><div style="flex:1;min-width:0"><b style="color:var(--ink);font-size:18px">Soạn email yêu cầu</b><div class="small muted">Đơn <span class="tem sm">'+esc(o.code)+'</span> '+esc(o.npp)+' · thư tiếng Anh, kèm ảnh trạng thái đơn</div></div><button class="x" data-mclose aria-label="Đóng">✕</button></div>'+
+   '<div class="mlw"><div class="mlf">'+
+    '<label class="f">Loại yêu cầu</label><div class="mlty">'+TYP.map(([k,n,s])=>'<button class="mlt'+(M.type===k?" on":"")+'" data-mty="'+k+'"><b>'+n+'</b><span>'+s+'</span></button>').join("")+'</div>'+
+    '<label class="f" for="mlStep">Bước</label><select class="in" id="mlStep">'+ks.map(k=>'<option value="'+k+'"'+(k===M.k?" selected":"")+'>'+esc(SK[k].n)+'</option>').join("")+'</select>'+
+    '<div class="mlg2"><div><label class="f" for="mlTo">Gửi tới</label><select class="in" id="mlTo">'+R.map(n=>{const p=emPerson(n);return '<option value="'+esc(n)+'"'+(n===M.to?" selected":"")+'>'+esc(n+" · "+p.t)+'</option>'}).join("")+'</select></div>'+
+     '<div><label class="f" for="mlCc">CC</label><input class="in" id="mlCc" value="'+esc(M.cc)+'" placeholder="Tên, cách nhau dấu phẩy"></div></div>'+
+    '<label class="f" for="mlGreet">Lời chào</label><input class="in" id="mlGreet" value="'+esc(M.greet)+'">'+
+    '<label class="f" for="mlDl">Hạn</label><select class="in" id="mlDl">'+dl.map(([k,n])=>'<option value="'+k+'"'+(k===M.dl?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select>'+
+    (M.dl==="c"?'<input class="in" id="mlDlc" type="datetime-local" value="'+esc(M.dlc)+'" style="margin-top:6px">':"")+
+    '<label class="f" for="mlNote">Ghi thêm (tiếng Anh, không bắt buộc)</label><textarea class="in" id="mlNote" rows="3" placeholder="E.g. The distributor needs the goods for a tender delivery on Friday.">'+esc(M.note)+'</textarea>'+
+    '<div class="mlck"><label><input type="checkbox" id="mlImg"'+(M.img?" checked":"")+'> Ảnh trạng thái đơn (khoanh đỏ bước và hạn)</label><label><input type="checkbox" id="mlDocs"'+(M.docs?" checked":"")+'> Danh sách chứng từ đã lưu</label></div>'+
+    '<div class="mlg2"><div><label class="f" for="mlSn">Người gửi</label><input class="in" id="mlSn" value="'+esc(M.sigN)+'"></div><div><label class="f" for="mlSt">Chức danh</label><input class="in" id="mlSt" value="'+esc(M.sigT)+'"></div></div>'+
+    '<div class="mlact"><button class="btn pri" data-mact="eml">'+ico("install",17,"#fff")+'Tải .eml (Outlook)</button><button class="btn" data-mact="copy">'+ico("file",17)+'Chép thư</button><button class="btn" data-mact="gmail">'+ico("mail",17)+'Mở Gmail</button></div>'+
+    '<div class="tiny muted" style="margin-top:6px">File .eml mở bằng Outlook thành thư nháp có sẵn ảnh: điền địa chỉ To / CC rồi Gửi. Gmail: bấm "Chép thư" rồi "Mở Gmail", dán (Ctrl+V) vào ô nội dung. Hệ thống không tự gửi.</div>'+
+   '</div><div class="mlp"><div class="mlph"><span class="tiny muted">Xem trước</span><span class="small" id="mlSubj"></span></div><iframe id="mlFrame" title="Xem trước email"></iframe></div></div></div></div>'}
+function emRefresh(){const M=UI.mail;if(!M)return;const E=emBuild(M);if(!E)return;UI.mailE=E;const f=$("#mlFrame");if(f){f.srcdoc=emPreviewHtml(E);f.onload=()=>{try{f.style.height=(f.contentDocument.body.scrollHeight+24)+"px"}catch(e){}}}const s=$("#mlSubj");if(s)s.innerHTML='<b>To:</b> '+esc(E.to)+(E.cc?' · <b>CC:</b> '+esc(E.cc):"")+'<br><b>Subject:</b> '+esc(E.subject)}
+let emT=0;const emSoon=()=>{clearTimeout(emT);emT=setTimeout(emRefresh,220)};
+function wireMail(){
+  if(!UI.mail)return;const M=UI.mail,o=D.orders.find(x=>x.id===M.oid);
+  $$("#ovs [data-mclose]").forEach(b=>b.onclick=()=>{UI.mail=null;renderOv()});
+  $$("#ovs [data-mty]").forEach(b=>b.onclick=()=>{M.type=b.dataset.mty;$$("#ovs [data-mty]").forEach(x=>x.classList.toggle("on",x===b));emRefresh()});
+  const v=id=>$("#"+id);
+  if(v("mlStep"))v("mlStep").onchange=e=>{M.k=e.target.value;const R=emRcpt(o,M.k);M.to=R[0]||"Đàm Hà";const p=emPerson(M.to);M.greet="Dear "+p.n+" san,";M.cc=emCcDef(M,p);M.dl="";renderOv()};
+  if(v("mlTo"))v("mlTo").onchange=e=>{M.to=e.target.value;const p=emPerson(M.to);M.greet="Dear "+p.n+(p.role==="xnk"?",":" san,");M.cc=emCcDef(M,p);v("mlGreet").value=M.greet;v("mlCc").value=M.cc;emRefresh()};
+  if(v("mlDl"))v("mlDl").onchange=e=>{M.dl=e.target.value;if(M.dl==="c"&&!M.dlc){const t=workAdd(now(),60);M.dlc=dkey(t)+"T"+hhmm(t)}renderOv()};
+  [["mlCc","cc"],["mlGreet","greet"],["mlNote","note"],["mlDlc","dlc"],["mlSn","sigN"],["mlSt","sigT"]].forEach(([id,k])=>{const e=v(id);if(e)e.oninput=()=>{M[k]=e.value;if(k==="sigN"||k==="sigT")try{localStorage.setItem("sf_mail_sig",JSON.stringify({n:M.sigN,t:M.sigT}))}catch(x){}emSoon()}});
+  [["mlImg","img"],["mlDocs","docs"]].forEach(([id,k])=>{const e=v(id);if(e)e.onchange=()=>{M[k]=e.checked?1:0;emRefresh()}});
+  $$("#ovs [data-mact]").forEach(b=>b.onclick=async()=>{const E=UI.mailE||emBuild(M);if(!E)return;const a=b.dataset.mact;
+    if(a==="eml"){const bl=new Blob([emEml(E)],{type:"message/rfc822"}),u=URL.createObjectURL(bl),x=document.createElement("a");x.href=u;x.download=(o.code.replace(/\s+/g,"_"))+"_"+M.type+"_"+dkey().replace(/-/g,"")+".eml";document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Đã tải file .eml","Mở bằng Outlook, điền To / CC rồi bấm Gửi.","ok");return}
+    if(a==="copy"||a==="gmail"){const h=emPreviewHtml(E);let ok=false;
+      try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([h],{type:"text/html"}),"text/plain":new Blob([emPlain(E.html)],{type:"text/plain"})})]);ok=true}}catch(e){}
+      if(!ok){try{const f=$("#mlFrame"),dc=f.contentDocument,r=dc.createRange();r.selectNodeContents(dc.body);const s=f.contentWindow.getSelection();s.removeAllRanges();s.addRange(r);ok=dc.execCommand("copy");s.removeAllRanges()}catch(e){}}
+      if(a==="gmail")window.open("https://mail.google.com/mail/?view=cm&fs=1&su="+encodeURIComponent(E.subject),"_blank","noopener");
+      toast(ok?"Đã chép thư":"Chưa chép được",ok?(a==="gmail"?"Dán (Ctrl+V) vào ô nội dung thư Gmail vừa mở.":"Dán vào thư mới (Ctrl+V)."):"Dùng file .eml hoặc chọn nội dung ở khung xem trước.",ok?"ok":"")}});
+  emRefresh()}
 
 render();boot();
 })();
