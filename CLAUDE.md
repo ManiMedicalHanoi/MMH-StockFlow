@@ -86,3 +86,6 @@ App theo dõi xử lý đơn hàng Back office theo **MMHSOP_002** (PO ⇒ kiể
   · ngay · pi · vat · docs · miss · person · money. Gắn ở ô số Thống kê (`tkTile(..., bk)`), thẻ Đúng hạn, ô lọc Trạng thái + Đơn hàng (`tile(..., bk)`, lớp `.hb`), Hồ sơ. Ô số mới ⇒ chọn 1 badge (thêm mới vào `BD` nếu chưa có).
   Thống kê: bộ chọn thời gian 1 nút `.tkpb` (mặc định **Tuần này**, thứ Hai → Chủ nhật) ⇒ khung `.tkpm`: Tuần này · Tuần trước · Tháng này · Tháng trước · Năm tài chính này + chọn tháng · chọn năm tài chính · từ ngày đến ngày
   (`UI.tkp` = w | lw | m | lm | fy | mon:yyyy-mm | fyy:yyyy | rng:a|b; `tkRange` trả from · to). Nút xem bảng của Trạng thái đổi "Theo chặng" ⇒ **"Theo trạng thái"**; không dùng chữ "chặng" trên giao diện.
+
+- **v3.2 (14/12/2026, người dùng: "bỏ lằng nhằng set mật khẩu; mỗi máy chỉ nhập code 6 số 1 lần, sau tự nhớ")**: đăng nhập email công ty = email ⇒ **Gửi mã đăng nhập** (Training Hub `rhAuthStart`) ⇒ mã 6 số (`rhAuthVerify`, đủ 6 số tự gửi; Gửi lại mã có đếm ngược · Đổi email). Bỏ ô mật khẩu + lưu mật khẩu trình duyệt (không gọi `rhAuthPw` nữa).
+  Phiên `mmh_tk` nay lưu **JSON `{tk, exp, user, at}`** như Report Hub / CRM / Tender Map (trước app lưu chuỗi tk trơn ⇒ không dùng chung được); `TK()` đọc cả 2 dạng. Máy chủ cấp phiên 365 ngày. Mã thử (`pin`) và mã kho (`sc`) không đổi. `tools/test/real.cjs` kiểm luồng mã 6 số.

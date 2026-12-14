@@ -13,7 +13,9 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ĐẠT ' : 'LỖI ') + m)
   const orig = M.handle; M.handle = p => {
     if (p.action === 'sfPeople') return { ok: true, people: M.S.peopleList };
     if (p.action === 'sfPeopleSave') { const x = M.S.peopleList.find(y => y.pic === p.pic); if (x) { x.role = p.role; x.staff = p.staff; } return { ok: true, people: M.S.peopleList }; }
-    if (p.action === 'rhAuthPw') return p.pw === 'dung' ? { ok: true, token: 'tk.ha' } : { ok: false, code: 'PW', error: 'Mật khẩu chưa đúng.' };
+    if (p.action === 'rhAuthStart') { M.S.authCalls = (M.S.authCalls || []).concat('start'); return { ok: true, gap: 45 }; }
+    if (p.action === 'rhAuthVerify') return p.code === '123456' ? { ok: true, token: 'tk.ha', exp: Date.now() + 365 * 864e5, user: { pic: 'Dam Ha', email: 'dam.ha@mani.inc', local: 'dam.ha' } } : { ok: false, error: 'Mã chưa đúng.' };
+    if (/^rhAuthPw/.test(p.action)) { M.S.pwCalls = (M.S.pwCalls || 0) + 1; return { ok: false }; }
     return orig(p);
   };
   const route = async r => { const req = r.request(), u = new URL(req.url()); let p = Object.fromEntries(u.searchParams);
@@ -38,8 +40,13 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ĐẠT ' : 'LỖI ') + m)
   await ctx.close();
   // Đàm Hà thật
   ({ ctx, pg } = await page(''));
-  await pg.fill('#lgEmail', 'dam.ha@mani.inc'); await pg.fill('#lgPw', 'dung'); await pg.click('#lgEmailGo'); await pg.waitForTimeout(1500);
-  ok(await pg.isVisible('.hello'), 'đăng nhập email + mật khẩu ⇒ vào màn Cần làm');
+  ok(!(await pg.$('input[type=password]')), 'màn đăng nhập không còn ô mật khẩu');
+  await pg.fill('#lgEmail', 'dam.ha@mani.inc'); await pg.click('#lgEmailGo'); await pg.waitForTimeout(600);
+  ok(await pg.isVisible('#lgCode') && (await pg.textContent('#lgResend')).includes('Gửi lại mã') && await pg.isVisible('#lgBack'), 'email ⇒ bước nhập mã 6 số (Gửi lại mã · Đổi email)');
+  await pg.fill('#lgCode', '123456'); await pg.waitForTimeout(1500);
+  ok(await pg.isVisible('.hello'), 'nhập mã 6 số ⇒ vào màn Cần làm');
+  ok(await pg.evaluate(() => { try { const o = JSON.parse(localStorage.mmh_tk); return o.tk === 'tk.ha' && o.exp > Date.now(); } catch (e) { return false; } }), 'phiên lưu dạng JSON dùng chung các app MMH');
+  ok(!M.S.pwCalls, 'không gọi rhAuthPw / rhAuthPwSet');
   ok((await pg.textContent('.hello')).includes('Dam Ha'), 'tên theo tài khoản thật');
   ok(!(await pg.textContent('#roleBtn')).includes('⇆') && !(await pg.$('#tutBtn')), 'người thật không có đổi vai / hướng dẫn nhiều vai');
   await pg.click('#roleBtn'); await pg.waitForTimeout(200);

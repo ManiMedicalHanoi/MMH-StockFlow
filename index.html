@@ -223,6 +223,7 @@ table.t td.r,table.t th.r{text-align:right}
 .savedot i{width:8px;height:8px;border-radius:4px;background:var(--steel);animation:sfBlink 1s ease-in-out infinite}
 @keyframes sfBlink{50%{opacity:.25}}
 .lnk{border:0;background:transparent;color:var(--steel);font-weight:700;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.lnk:disabled{opacity:.6;cursor:default}
 /* màn đầu */
 .lgh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .instcard{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #E8CF8A;background:var(--cream);border-radius:var(--r2);padding:12px 14px;margin-bottom:12px;color:var(--txt)}
@@ -701,7 +702,7 @@ button.tk-r:hover{background:#FAFCFE}
 /* MMH StockFlow v2.0 (07/12/2026) — bản thử, kho riêng MMH-StockFlow. Máy chủ: Training Hub ▸ RH_StockFlow.gs (action sf*). Dữ liệu thử riêng, không đụng file thật. */
 (function(){
 "use strict";
-const VERSION="3.1";
+const VERSION="3.2";
 const FX=window.FX||null;  /* v2.6: lớp hoạt ảnh motion.js (cảnh 3D từng bước, Cách làm, chuông reo) */
 const API="https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
 const VAPID="BI6HyiX5a_bjysyRhpTXX02o0AWqCxtMVGcr3LKhxJUvRStnbGEM_-PYlSwUYMpcnlr8xWxh_MbhZcZ6_5Btnlw";
@@ -797,7 +798,8 @@ const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="M
 const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 
 /* v2.0: 2 cách vào — "real" = email công ty (phiên Training Hub mmh_tk, mỗi người đúng vai của mình) · "pin" = mã thử, một người nhiều vai */
-const TK=()=>{try{return localStorage.getItem("mmh_tk")||""}catch(e){return ""}};
+/* v3.2: phiên mmh_tk dùng chung các app MMH = JSON {tk, exp, user, at} (Report Hub / CRM / Tender Map); bản cũ của app này lưu chuỗi tk trơn — vẫn đọc được */
+const TK=()=>{try{const s=localStorage.getItem("mmh_tk")||"";if(s.charAt(0)!=="{")return s;const o=JSON.parse(s);if(!o||!o.tk)return "";if(o.exp&&Date.now()>o.exp){localStorage.removeItem("mmh_tk");return ""}return o.tk}catch(e){return ""}};
 const REAL=()=>P.mode==="real"&&!!TK();
 function signedIn(){if(P.mode==="code")return !!(P.sc&&P.staff);return REAL()?!!P.role:!!(P.pin&&P.role)}
 const CODE=()=>P.mode==="code";
@@ -1249,10 +1251,10 @@ function loginView(){
   const tk=TK(),L=UI.lg||(UI.lg={step:"email",email:"",open:0});
   let real;
   if(tk&&L.step!=="other")real='<div class="small muted" style="margin:6px 0 10px">Máy này đã đăng nhập email công ty (Report Hub / CRM / Tender Map).</div><button class="btn pri big" id="lgTk">Vào bằng tài khoản của tôi</button><button class="lnk" id="lgOther" style="margin-top:8px">Dùng email khác</button>';
-  else if(L.step==="code")real='<div class="small muted" style="margin:6px 0 4px">Mã 6 số đã gửi tới <b>'+esc(L.email)+'</b>.</div><label class="f" for="lgCode">Mã 6 số</label><input class="in num" id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"><button class="btn pri big" id="lgVerify" style="margin-top:12px">Đăng nhập</button><button class="lnk" id="lgBack" style="margin-top:8px">Đổi email</button>';
-  else real='<form id="lgForm" autocomplete="on"><label class="f" for="lgEmail">Email công ty</label><input class="in" id="lgEmail" type="email" name="username" autocomplete="username" inputmode="email" value="'+esc(L.email)+'" placeholder="ten@mani.inc">'+
-    '<label class="f" for="lgPw">Mật khẩu (nếu đã đặt ở Report Hub / CRM)</label><input class="in" id="lgPw" type="password" name="password" autocomplete="current-password" placeholder="Để trống nếu chưa có — nhận mã qua email">'+
-    '<button class="btn pri big" type="submit" id="lgEmailGo" style="margin-top:12px">Đăng nhập</button></form><button class="lnk" id="lgCodeGo" style="margin-top:8px">Nhận mã 6 số qua email</button>';
+  else if(L.step==="code")real='<div class="small muted" style="margin:6px 0 4px">Mã 6 số đã gửi tới <b>'+esc(L.email)+'</b>, có hiệu lực 10 phút. Không thấy email? Xem thêm thư mục Junk / Spam.</div><label class="f" for="lgCode">Mã 6 số</label><input class="in num" id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"><button class="btn pri big" id="lgVerify" style="margin-top:12px">Đăng nhập</button><div class="row" style="gap:14px;margin-top:8px"><button class="lnk" id="lgResend">Gửi lại mã</button><button class="lnk" id="lgBack">Đổi email</button></div>';
+  else real='<form id="lgForm" autocomplete="on" novalidate><label class="f" for="lgEmail">Email công ty</label><input class="in" id="lgEmail" type="email" name="username" autocomplete="username" inputmode="email" value="'+esc(L.email)+'" placeholder="ten@mani.inc">'+
+    '<div class="tiny muted" style="margin-top:4px">Mã 6 số gửi về email công ty. Mỗi máy chỉ nhập mã 1 lần, sau đó tự nhớ.</div>'+
+    '<button class="btn pri big" type="submit" id="lgEmailGo" style="margin-top:12px">Gửi mã đăng nhập</button></form>';
   return '<div class="login"><div class="lgh"><img class="logo" src="icons/icon-192.png?v=3" alt="" style="width:46px;height:46px"><div><h1 style="margin:0">MMH StockFlow</h1><div class="muted">Xử lý đơn hàng Back office · PO đến giao hàng</div></div></div>'+
   (!STANDALONE?'<button class="instcard" id="lgInst">'+ico("install",22)+'<span><b>Cài app lên điện thoại</b><br><span class="small muted">Mở như ứng dụng thật, nhận thông báo trên màn hình khoá</span></span></button>':"")+
   '<div class="card pad codecard"><div class="b" style="color:var(--ink);font-size:16px">Nhân viên kho · người hỗ trợ</div><div class="small muted">Nhập mã số Đàm Hà cấp cho bạn.</div>'+
@@ -1267,8 +1269,9 @@ function loginView(){
   '<div id="lgErr2" class="small" style="color:var(--bad);margin-top:8px"></div>'+
   '<button class="btn big" id="lgGo" style="margin-top:12px">Vào bằng mã thử</button></details></div>';
 }
-async function realLogin(tk){
-  try{localStorage.setItem("mmh_tk",tk)}catch(e){}
+async function realLogin(tk,res){
+  /* v3.2: lưu phiên cùng dạng các app MMH khác (JSON) ⇒ đăng nhập 1 lần dùng chung Report Hub / CRM / Tender Map trên máy này */
+  if(res)try{localStorage.setItem("mmh_tk",JSON.stringify({tk,exp:res.exp,user:res.user,at:Date.now()}))}catch(e){}
   const d=await apiGet("sfLogin",{tk});
   if(!d||!d.ok)throw new Error(d&&d.error||"Chưa đăng nhập được.");
   P.mode="real";P.me=d.me;P.pin="";const r=d.me.role||(d.me.admin?"admin":"view");
@@ -1291,22 +1294,20 @@ function wireLogin(){
       P.mode="code";P.sc=sc;P.role="nv";P.staff=d.me.who;P.ktype=d.me.type||"";P.pin="";P.me=null;P.tab="";P.cache=null;D={orders:[],tasks:[],staff:[],events:[],links:{},ver:-1};saveP();render();
       const bt=await apiGet("sfBoot",bootQ());if(applyBoot(bt))render();loadMaster(1);pushSync();toast("Xin chào "+d.me.who,"Khai giờ làm và nhận việc ở đây.","ok")}
     catch(x){er.textContent=x.message||"Chưa vào được.";busy(b,false,"Vào")}};
-  const fm=$("#lgForm");if(fm)fm.onsubmit=async ev0=>{ev0.preventDefault();const b=$("#lgEmailGo"),email=$("#lgEmail").value.trim().toLowerCase(),pw=$("#lgPw").value;L.email=email;
-    if(!/@(mani\.inc|manimedicalhanoi\.com)$/.test(email)){err("Nhập email công ty: …@mani.inc hoặc …@manimedicalhanoi.com.");return}
-    if(!pw){sendCode();return}
-    busy(b,true,"Đang kiểm tra…");
-    try{const d=await apiPost("rhAuthPw",{email,pw});
-      if(d&&d.ok&&(d.token||d.tk)){try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:email,password:pw}))}catch(x){}await realLogin(d.token||d.tk);return}
-      if(d&&d.code==="NOPW"){sendCode();return}
-      err(d&&d.error||"Chưa đăng nhập được.")}catch(e){err("Chưa kết nối được máy chủ. Thử lại.")}
-    busy(b,false,"Đăng nhập")};
-  async function sendCode(){const email=(($("#lgEmail")||{}).value||L.email||"").trim().toLowerCase();L.email=email;
-    if(!/@(mani\.inc|manimedicalhanoi\.com)$/.test(email)){err("Nhập email công ty trước.");return}
-    err("Đang gửi mã…");try{const d=await apiGet("rhAuthStart",{email});if(d&&d.ok||d&&d.code==="WAIT"){L.step="code";render();toast("Đã gửi mã 6 số","Mở email "+email,"ok")}else err(d&&d.error||"Chưa gửi được mã.")}catch(e){err("Chưa kết nối được máy chủ.")}}
-  const cg=$("#lgCodeGo");if(cg)cg.onclick=sendCode;
+  /* v3.2 (14/12/2026): chỉ email ⇒ mã 6 số (bỏ mật khẩu rhAuthPw); mỗi máy nhập mã 1 lần, phiên 365 ngày */
+  const fm=$("#lgForm");if(fm)fm.onsubmit=ev0=>{ev0.preventDefault();sendCode(false)};
+  async function sendCode(again){let email=(($("#lgEmail")||{}).value||L.email||"").trim().toLowerCase().replace(/\s+/g,"");if(email&&email.indexOf("@")<0)email+="@manimedicalhanoi.com";L.email=email;
+    if(!/^[a-z0-9._%+\-]+@(mani\.inc|manimedicalhanoi\.com)$/.test(email)){err("Nhập email công ty: …@mani.inc hoặc …@manimedicalhanoi.com.");return}
+    const b=again?$("#lgResend"):$("#lgEmailGo");busy(b,true,"Đang gửi mã…");err("");
+    try{const d=await apiGet("rhAuthStart",{email});
+      if(d&&d.ok||d&&d.code==="WAIT"){L.step="code";L.wait=d.ok?(d.gap||45):(d.wait||45);render();if(d.ok)toast(again?"Đã gửi mã mới":"Đã gửi mã 6 số","Mở email "+email,"ok");else err(d.error||"");return}
+      err(d&&d.error||"Chưa gửi được mã.")}catch(e){err("Chưa kết nối được máy chủ. Thử lại.")}
+    busy(b,false,again?"Gửi lại mã":"Gửi mã đăng nhập")}
+  const rs=$("#lgResend");if(rs){const tick=()=>{if(!document.body.contains(rs)){clearInterval(UI.lgT);return}if(L.wait>0)L.wait--;rs.disabled=L.wait>0;rs.textContent=L.wait>0?"Gửi lại mã ("+L.wait+"s)":"Gửi lại mã"};
+    clearInterval(UI.lgT);tick();UI.lgT=setInterval(tick,1000);rs.onclick=()=>{if(!(L.wait>0))sendCode(true)}}
   const bb=$("#lgBack");if(bb)bb.onclick=()=>{L.step="email";render()};
   const bv=$("#lgVerify");if(bv)bv.onclick=async()=>{const code=$("#lgCode").value.replace(/\D/g,"");if(code.length!==6){err("Nhập đủ 6 số.");return}
-    busy(bv,true,"Đang kiểm tra…");try{const d=await apiGet("rhAuthVerify",{email:L.email,code});if(d&&d.ok&&(d.token||d.tk)){await realLogin(d.token||d.tk);return}err(d&&d.error||"Mã chưa đúng.")}catch(e){err("Chưa kết nối được máy chủ.")}busy(bv,false,"Đăng nhập")};
+    busy(bv,true,"Đang kiểm tra…");try{const d=await apiGet("rhAuthVerify",{email:L.email,code});if(d&&d.ok&&(d.token||d.tk)){clearInterval(UI.lgT);await realLogin(d.token||d.tk,d);return}err(d&&d.error||"Mã chưa đúng.");$("#lgCode").value=""}catch(e){err(e&&e.message&&!/fetch|network/i.test(e.message)?e.message:"Chưa kết nối được máy chủ.")}busy(bv,false,"Đăng nhập")};
   const lc=$("#lgCode");if(lc){lc.focus();lc.oninput=()=>{if(lc.value.replace(/\D/g,"").length===6)bv.click()}}
   const pb=$("#lgPinBox");if(pb)pb.ontoggle=()=>{L.open=pb.open?1:0};
   let sel=P.role==="nv"?"nv:"+P.staff:P.role||"admin";
